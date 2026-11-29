@@ -1,5 +1,3 @@
--- Phase 3 schema installation for MySQL 8.0.16+.
--- Run on a fresh schema. Existing tables and data are never dropped.
 CREATE DATABASE IF NOT EXISTS supply_chain_g3
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE supply_chain_g3;
@@ -124,11 +122,3 @@ CREATE TABLE restock_alert (
         REFERENCES inventory (warehouse_id, product_id),
     CONSTRAINT chk_alert_status CHECK (status IN ('Pending', 'Resolved'))
 ) ENGINE = InnoDB;
-
--- Notes for teammates:
--- (1) Preventing indirect BOM cycles requires a recursive check (trigger/procedure/application).
--- (2) Order total consistency, status transitions, stock transfers and
---     automatic restock alerts are handled by trigger or application logic.
--- (3) Pending orders and shipments may have no details. Completing an order
---     requires at least one detail. A shipment must have at least one detail
---     when entering In-Transit and while In-Transit or Completed.

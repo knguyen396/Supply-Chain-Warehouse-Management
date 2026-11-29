@@ -1,17 +1,5 @@
--- =====================================================================
--- 04_queries_hoangkhang.sql
--- Người thực hiện: Vũ Hoàng Khang
--- Phạm vi: Query 4 - 7 (đơn mua hàng, shipment, BOM)
--- Database: supply_chain_g3
--- =====================================================================
 USE supply_chain_g3;
 
--- ---------------------------------------------------------------------
--- QUERY 4: Số đơn và giá trị mua hàng theo supplier
--- Mục đích : Tổng hợp mức độ giao dịch với từng nhà cung cấp.
--- Kỹ thuật : LEFT JOIN (điều kiện lọc đặt trong ON để supplier chưa có đơn
---            vẫn xuất hiện), GROUP BY, COUNT, SUM, AVG.
--- ---------------------------------------------------------------------
 SELECT
     s.supplier_id,
     s.supplier_name,
@@ -25,14 +13,6 @@ LEFT JOIN supplier_order AS o
 GROUP BY s.supplier_id, s.supplier_name
 ORDER BY tong_gia_tri_mua DESC;
 
-
--- ---------------------------------------------------------------------
--- QUERY 5: Supplier có tổng giá trị đơn hàng cao hơn mức trung bình
---          giữa các supplier
--- Mục đích : Xác định các nhà cung cấp chủ lực (chi tiêu vượt mức TB).
--- Kỹ thuật : CTE (tính tổng theo supplier) + subquery scalar (AVG của các tổng),
---            JOIN, GROUP BY, so sánh với giá trị trung bình.
--- ---------------------------------------------------------------------
 WITH supplier_total AS (
     SELECT
         s.supplier_id,
@@ -53,13 +33,6 @@ FROM supplier_total AS st
 WHERE st.tong_gia_tri > (SELECT AVG(tong_gia_tri) FROM supplier_total)
 ORDER BY st.tong_gia_tri DESC;
 
-
--- ---------------------------------------------------------------------
--- QUERY 6: Số shipment theo kho nguồn và trạng thái
--- Mục đích : Theo dõi khối lượng vận chuyển xuất từ mỗi kho theo từng
---            trạng thái (Pending / In-Transit / Completed / Canceled).
--- Kỹ thuật : JOIN (shipment - warehouse nguồn), GROUP BY 2 cột, COUNT.
--- ---------------------------------------------------------------------
 SELECT
     w.warehouse_id   AS kho_nguon_id,
     w.warehouse_name AS kho_nguon,
@@ -71,20 +44,9 @@ JOIN warehouse AS w
 GROUP BY w.warehouse_id, w.warehouse_name, sh.status
 ORDER BY w.warehouse_id, sh.status;
 
-
--- ---------------------------------------------------------------------
--- QUERY 7: BOM nhiều cấp - các thành phần của một sản phẩm
--- Mục đích : Liệt kê toàn bộ thành phần (mọi cấp) của một sản phẩm, kèm cấp
---            cấu trúc, số lượng cần ở cấp đó và tổng số lượng quy đổi
---            cho 1 đơn vị sản phẩm gốc.
--- Kỹ thuật : Recursive CTE (anchor = cấp 1, phần đệ quy nối product_structure),
---            nhân dồn quantity_required, chuỗi path để dễ đọc cây,
---            dùng JSON để kiểm tra các mã đã xuất hiện trên từng đường đi.
--- ---------------------------------------------------------------------
 SET @root_product_id = _utf8mb4'P001' COLLATE utf8mb4_unicode_ci;
 
 WITH RECURSIVE bom AS (
-    -- Anchor: thành phần trực tiếp (cấp 1)
     SELECT
         ps.parent_product_id,
         ps.child_component_id,
@@ -97,7 +59,6 @@ WITH RECURSIVE bom AS (
 
     UNION ALL
 
-    -- Đệ quy: thành phần của thành phần
     SELECT
         ps.parent_product_id,
         ps.child_component_id,

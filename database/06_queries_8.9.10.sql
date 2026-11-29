@@ -1,12 +1,5 @@
 USE supply_chain_g3;
 
-
--- =========================================
--- QUERY 8: PRODUCTS NEVER ORDERED
--- Purpose: Find products that have never
--- appeared in any supplier order.
--- =========================================
-
 SELECT
     p.product_id,
     p.product_name,
@@ -19,13 +12,6 @@ WHERE NOT EXISTS (
     WHERE sod.product_id = p.product_id
 )
 ORDER BY p.product_id;
-
-
--- =========================================
--- QUERY 9: WAREHOUSE WITH HIGHEST INVENTORY
--- Purpose: Find the warehouse(s) with the
--- highest total inventory quantity.
--- =========================================
 
 WITH warehouse_totals AS (
     SELECT
@@ -49,14 +35,6 @@ WHERE total_inventory_quantity = (
     FROM warehouse_totals
 )
 ORDER BY warehouse_id;
-
-
--- =========================================
--- QUERY 10: RANK PRODUCTS BY SHIPPED QUANTITY
--- Purpose: Rank products based on their
--- quantities on completed shipments. Products without completed
--- shipments remain in the result with a quantity of zero.
--- =========================================
 
 SELECT
     p.product_id,

@@ -4,7 +4,7 @@ from .auth import authorized, permissions
 from .database import rows, session
 from .schemas import (
     Identifier, Order, OrderLine, OrderStatus, Product, Shipment, ShipmentLine,
-    ShipmentStatus, Stock, Supplier, Warehouse,
+    ShipmentStatus, Stock, Supplier, Warehouse, WarehouseCreate,
 )
 
 api = APIRouter(prefix="/api", dependencies=[Depends(authorized)])
@@ -16,7 +16,8 @@ def required(value):
     return value
 
 
-def register_catalog(path, table, model):
+def register_catalog(path, table, model, create_model=None):
+    create_model = create_model or model
     columns = list(model.model_fields)
     id_column, *editable = columns
     selection = ", ".join(columns)
@@ -28,7 +29,7 @@ def register_catalog(path, table, model):
         return rows(f"SELECT {selection} FROM {table} ORDER BY {id_column}")
 
     @api.post(path, name=f"create_{table}", tags=[table], status_code=201)
-    def create_record(payload: model):
+    def create_record(payload: create_model):
         with session() as cursor:
             cursor.execute(
                 f"INSERT INTO {table} ({selection}) VALUES ({placeholders})",
@@ -58,7 +59,7 @@ def register_catalog(path, table, model):
         return Response(status_code=204)
 
 
-register_catalog("/warehouses", "warehouse", Warehouse)
+register_catalog("/warehouses", "warehouse", Warehouse, WarehouseCreate)
 register_catalog("/products", "product", Product)
 register_catalog("/suppliers", "supplier", Supplier)
 

@@ -92,11 +92,15 @@ class WarehouseIntegration(unittest.TestCase):
         self.call("/api/alerts/" + alert["alert_id"] + "/resolve", "PATCH")
         self.call("/api/inventory/W001/P002", "PUT", {"quantity_on_hand": 55})
 
-        warehouse = {"warehouse_id": "TW001", "warehouse_name": "Test warehouse", "location_address": "Test address", "capacity": 5}
-        self.call("/api/warehouses", "POST", warehouse, 201)
+        warehouse = {"warehouse_id": "tw001", "warehouse_name": "Test warehouse", "location_address": "Test address", "capacity": 5}
+        created = self.call("/api/warehouses", "POST", warehouse, 201)
+        self.assertEqual(created["warehouse_id"], "TW001")
         self.call("/api/warehouses", "POST", warehouse, 409)
+        warehouse["warehouse_id"] = "TW001"
         warehouse["capacity"] = 8
         self.call("/api/warehouses/TW001", "PUT", warehouse)
+        updated = next(row for row in self.call("/api/warehouses") if row["warehouse_id"] == "TW001")
+        self.assertEqual(updated["capacity"], 8)
         self.call("/api/warehouses/TW001", "DELETE", expected=204)
 
     def test_order_totals(self):

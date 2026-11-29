@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10, pattern=r"^[A-Za-z0-9_-]+$")]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -20,6 +20,13 @@ class Warehouse(Payload):
     warehouse_name: Name
     location_address: str = Field(min_length=1, max_length=4000)
     capacity: PositiveInt
+
+
+class WarehouseCreate(Warehouse):
+    @field_validator("warehouse_id")
+    @classmethod
+    def uppercase_id(cls, value: str) -> str:
+        return value.upper()
 
 
 class Product(Payload):
