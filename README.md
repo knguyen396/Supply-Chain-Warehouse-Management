@@ -107,6 +107,8 @@ Mở [giao diện](http://127.0.0.1:8000/) hoặc [Swagger](http://127.0.0.1:800
 
 ## Sử dụng và trình diễn
 
+Form kho dùng danh mục tỉnh/thành phố và phường/xã/đặc khu đóng gói tại `frontend/assets/vietnam-addresses.json`. Nguồn: [Địa Chỉ Việt](https://diachiviet.com/du-lieu-mo/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), bản dữ liệu theo văn bản đến 20/09/2026. Tệp chỉ giữ mã, tên và quan hệ tỉnh–đơn vị cấp xã; ứng dụng không gọi dịch vụ bên ngoài khi nhập địa chỉ.
+
 Admin quản lý danh mục kho, sản phẩm và tài khoản. Trong menu **Tài khoản**, Admin có thể tạo người dùng và gán vai trò. Nhân viên kho chỉnh tồn và xử lý cảnh báo; nhân viên mua hàng quản lý nhà cung cấp và đơn nhập; nhân viên vận chuyển quản lý chuyến hàng. Đổi vai trò sẽ kết thúc các phiên của tài khoản đó.
 
 1. Trên bộ dữ liệu mới, đăng nhập bằng tài khoản có quyền vận chuyển. Mở **Tồn kho**, ghi lại tồn của `P002` ở kho `W003` và `W001`.

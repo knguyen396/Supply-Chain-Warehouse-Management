@@ -1,10 +1,5 @@
--- G3 Phase 3 | Non-destructive test suite (MySQL 8.0.16+).
--- Run after 01_schema.sql, 02_mock_data.sql, 07_triggers.sql.
--- Each positive test uses a transaction and ROLLBACK so the demo data is preserved.
--- The temporary procedure runs rejected cases and rolls back their fixtures.
 USE supply_chain_g3;
 
--- TEST A: order totals reflect insert/update/delete (BR-304).
 START TRANSACTION;
 INSERT INTO supplier_order(order_id, supplier_id, order_date, status, total_amount)
 VALUES ('OT999', 'S001', CURRENT_DATE(), 'Pending', 0);
@@ -23,7 +18,6 @@ SELECT 'A3: delete total=0' AS test,
 FROM supplier_order WHERE order_id='OT999';
 ROLLBACK;
 
--- TEST B: low-stock alert is generated once, then auto-resolved (BR-103).
 START TRANSACTION;
 UPDATE inventory SET quantity_on_hand=15 WHERE warehouse_id='W001' AND product_id='P002';
 SELECT 'B1: exactly one pending alert' AS test,
@@ -39,7 +33,6 @@ SELECT 'B3: pending alert resolved' AS test,
 FROM restock_alert WHERE warehouse_id='W001' AND product_id='P002' AND status='Pending';
 ROLLBACK;
 
--- TEST C: new inventory row below threshold creates an alert.
 START TRANSACTION;
 INSERT INTO inventory(warehouse_id,product_id,quantity_on_hand)
 VALUES('W004','P012',1);
@@ -47,7 +40,6 @@ SELECT 'C: insert low stock' AS test, IF(COUNT(*)=1,'PASS','FAIL') AS result
 FROM restock_alert WHERE warehouse_id='W004' AND product_id='P012' AND status='Pending';
 ROLLBACK;
 
--- TEST D: increasing a product threshold creates a new alert for newly low pairs.
 START TRANSACTION;
 UPDATE product SET min_reorder_level=60 WHERE product_id='P002';
 SELECT 'D: threshold increase' AS test,
@@ -55,7 +47,6 @@ SELECT 'D: threshold increase' AS test,
 FROM restock_alert WHERE warehouse_id='W001' AND product_id='P002' AND status='Pending';
 ROLLBACK;
 
--- TEST E: valid shipment transfer: Pending -> In-Transit -> Completed.
 START TRANSACTION;
 UPDATE shipment SET status='In-Transit' WHERE shipment_id='SH004';
 UPDATE shipment SET status='Completed' WHERE shipment_id='SH004';
@@ -76,7 +67,6 @@ SELECT 'E5: destination P008=56' AS test,
 FROM inventory WHERE warehouse_id='W001' AND product_id='P008';
 ROLLBACK;
 
--- TEST F: completed shipment creates inventory row at a previously empty destination.
 START TRANSACTION;
 INSERT INTO shipment(shipment_id,tracking_number,source_warehouse_id,dest_warehouse_id,
                      dispatch_date,estimated_arrival,status)
@@ -90,7 +80,6 @@ SELECT 'F2: new destination=3' AS test, IF(quantity_on_hand=3,'PASS','FAIL') AS 
 FROM inventory WHERE warehouse_id='W002' AND product_id='P006';
 ROLLBACK;
 
--- TEST G: shipment completion can generate low-stock alert in source warehouse.
 START TRANSACTION;
 INSERT INTO shipment(shipment_id,tracking_number,source_warehouse_id,dest_warehouse_id,
                      dispatch_date,estimated_arrival,status)
@@ -104,7 +93,6 @@ SELECT 'G2: low-stock alert' AS test, IF(COUNT(*)=1,'PASS','FAIL') AS result
 FROM restock_alert WHERE warehouse_id='W004' AND product_id='P001' AND status='Pending';
 ROLLBACK;
 
--- TEST H: BOM valid multilevel paths can be queried without cycles.
 WITH RECURSIVE bom AS (
   SELECT parent_product_id,child_component_id,1 AS depth
   FROM product_structure WHERE parent_product_id='P001'

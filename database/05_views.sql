@@ -1,11 +1,5 @@
 USE supply_chain_g3;
 
--- =========================================
--- VIEW 1: INVENTORY STATUS
--- Purpose: Display inventory status of
--- products across all warehouses.
--- =========================================
-
 CREATE OR REPLACE VIEW vw_inventory_status AS
 SELECT
     w.warehouse_id,
@@ -24,13 +18,6 @@ JOIN warehouse w
     ON i.warehouse_id = w.warehouse_id
 JOIN product p
     ON i.product_id = p.product_id;
-
-
--- =========================================
--- VIEW 2: SUPPLIER ORDER SUMMARY
--- Purpose: Display supplier order information
--- and calculate the total value of each order.
--- =========================================
 
 CREATE OR REPLACE VIEW vw_supplier_order_summary AS
 SELECT
@@ -51,11 +38,6 @@ LEFT JOIN (
     GROUP BY order_id
 ) od
     ON so.order_id = od.order_id;
-
-
--- =========================================
--- TEST VIEWS
--- =========================================
 
 SELECT * FROM vw_inventory_status ORDER BY warehouse_id, product_id;
 

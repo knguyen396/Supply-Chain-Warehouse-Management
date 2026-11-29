@@ -1,3 +1,5 @@
+import { formatAddress, loadAddressDirectory, matchAddress } from "./address.js";
+
 const find = (selector, root = document) => root.querySelector(selector);
 const screen = find("#screen");
 const modal = find("#modal");
@@ -176,6 +178,13 @@ function makeForm(fields, onSubmit, label = "Lưu") {
     input.required = !field.optional;
     input.readOnly = Boolean(field.readOnly);
     if (field.maxLength) input.maxLength = field.maxLength;
+    if (field.minLength) input.minLength = field.minLength;
+    if (field.uppercase) input.addEventListener("input", () => {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.value = input.value.replace(/[a-z]/g, (letter) => letter.toUpperCase());
+      input.setSelectionRange(start, end);
+    });
     if (field.pattern) input.pattern = field.pattern;
     if (field.min !== undefined) input.min = field.min;
     if (field.step) input.step = field.step;
@@ -193,7 +202,7 @@ function makeForm(fields, onSubmit, label = "Lưu") {
     event.preventDefault();
     submit.disabled = true;
     errorBox.textContent = "";
-    const payload = Object.fromEntries(inputs.map(([field, input]) => [
+    const payload = Object.fromEntries(inputs.filter(([, input]) => !input.disabled).map(([field, input]) => [
       field.name, field.optional && !input.value ? null : field.type === "number" && field.step !== "0.01" ? Number(input.value) : input.value
     ]));
     try { await onSubmit(payload); }
@@ -210,19 +219,70 @@ const price = (label) => ({ name: "unit_price", label, type: "number", min: 0, s
 const optionsFor = (records, idKey, nameKey) => records.map((record) => [record[idKey], record[idKey] + " · " + record[nameKey]]);
 const statusOptions = (values) => values.map((value) => [value, statusLabels[value]]);
 
-function formModal(title, fields, save) {
-  openModal(title, makeForm(fields, async (data) => {
+function formModal(title, fields, save, configure) {
+  const form = makeForm(fields, async (data) => {
     await save(data);
     modal.close();
     notify("Đã lưu thay đổi.");
     await render();
-  }));
+  });
+  configure?.(form);
+  openModal(title, form);
+}
+
+async function warehouseForm(row) {
+  const request = renderId;
+  const provinces = await loadAddressDirectory();
+  if (request !== renderId || !canWrite("warehouses")) return;
+  const existing = row ? matchAddress(row.location_address, provinces) : null;
+  const legacy = Boolean(row && !existing);
+  const fields = [
+    { ...id("warehouse_id", "Mã kho"), uppercase: !row, readOnly: Boolean(row), value: row?.warehouse_id },
+    { ...textField("warehouse_name", "Tên kho"), value: row?.warehouse_name },
+    ...(legacy ? [{ name: "address_mode", label: "Địa chỉ kho", value: "keep", options: [
+      ["keep", "Giữ địa chỉ hiện có"], ["replace", "Nhập địa chỉ mới"]
+    ] }] : []),
+    { ...textField("street", "Số nhà và tên đường", 3800), value: existing?.street },
+    { name: "province", label: "Tỉnh/Thành phố", options: provinces.map(({ code, name }) => [code, name]), value: existing?.province },
+    { name: "ward", label: "Phường/Xã/Đặc khu", options: [], value: existing?.ward },
+    { ...qty("capacity", "Sức chứa", 1), value: row?.capacity }
+  ];
+  formModal(row ? "Sửa kho" : "Thêm kho", fields, (payload) => {
+    const { address_mode, province, ward, street, ...warehouse } = payload;
+    warehouse.location_address = address_mode === "keep" ? row.location_address : formatAddress(street, province, ward, provinces);
+    return api(row ? "warehouses/" + encodeURIComponent(row.warehouse_id) : "warehouses", row ? "PUT" : "POST", warehouse);
+  }, (form) => {
+    const { province, ward, street, address_mode: mode } = form.elements;
+    const wardOptions = (value = "") => {
+      const wards = provinces.find(({ code }) => code === province.value)?.wards ?? [];
+      ward.replaceChildren(...selectInput([["", "Chọn phường/xã/đặc khu"], ...wards], value).children);
+      ward.value = value;
+      ward.disabled = !wards.length || mode?.value === "keep";
+    };
+    const refresh = () => {
+      const keep = mode?.value === "keep";
+      for (const input of [street, province, ward]) {
+        input.closest("label").hidden = keep;
+        input.disabled = keep;
+      }
+      wardOptions(ward.value);
+    };
+    province.addEventListener("change", () => wardOptions());
+    const source = linked("Địa Chỉ Việt (CC BY 4.0)", "https://diachiviet.com/du-lieu-mo/");
+    const addressNote = element("p", "muted form-note", "Danh mục hành chính: ", source);
+    form.insertBefore(addressNote, find(".form-error", form));
+    if (mode) {
+      form.insertBefore(element("p", "muted form-note", "Địa chỉ đã lưu: " + row.location_address), find(".form-error", form));
+      mode.addEventListener("change", refresh);
+    }
+    wardOptions(existing?.ward);
+    refresh();
+  });
 }
 
 const catalogs = {
   warehouses: {
-    label: "kho", fields: [id("warehouse_id", "Mã kho"), textField("warehouse_name", "Tên kho"),
-      textField("location_address", "Địa chỉ", 4000), qty("capacity", "Sức chứa", 1)],
+    label: "kho", fields: [id("warehouse_id", "Mã kho"), textField("warehouse_name", "Tên kho")],
     columns: [column("Mã kho", "warehouse_id"), column("Tên kho", "warehouse_name"),
       column("Địa chỉ", "location_address"), column("Sức chứa", "capacity", formatNumber)],
     extra: (row) => button("Xem tồn kho", () => { location.hash = "inventory/" + encodeURIComponent(row.warehouse_id); })
@@ -254,6 +314,7 @@ async function catalog(key) {
   const config = catalogs[key];
   const keyField = config.fields[0].name;
   function edit(row) {
+    if (key === "warehouses") return warehouseForm(row);
     const editing = Boolean(row);
     formModal((editing ? "Sửa " : "Thêm ") + config.label, config.fields.map((field) => ({
       ...field, value: row?.[field.name] ?? (field.name === "min_reorder_level" ? 0 : ""), readOnly: editing && field.name === keyField
@@ -270,7 +331,13 @@ async function catalog(key) {
     }, "danger")
   )]];
   return { body: filtered(data, columns, { searchKeys: config.fields.slice(0, 2).map((field) => field.name) }),
-    action: canWrite(key) && ["Thêm " + config.label, () => edit()] };
+    action: canWrite(key) && ["Thêm " + config.label, async () => {
+      const request = renderId;
+      pageAction.disabled = true;
+      try { await edit(); }
+      catch (error) { if (request === renderId) notify(error.message, true); }
+      finally { pageAction.disabled = false; }
+    }] };
 }
 
 const alertColumns = [column("Sản phẩm", "product_name"), column("Kho", "warehouse_name"),
@@ -461,9 +528,25 @@ async function users() {
     ])),
     action: ["Thêm tài khoản", () => formModal("Tạo tài khoản", [
       textField("username", "Tên đăng nhập", 32),
-      { name: "password", label: "Mật khẩu (ít nhất 12 ký tự)", type: "password", maxLength: 128, autocomplete: "new-password" },
+      { name: "password", label: "Mật khẩu (ít nhất 12 ký tự)", type: "password", minLength: 12, maxLength: 128, autocomplete: "new-password" },
+      { name: "password_confirmation", label: "Xác nhận mật khẩu", type: "password", minLength: 12, maxLength: 128, autocomplete: "new-password" },
       roleField
-    ], (payload) => api("users", "POST", payload))]
+    ], ({ password_confirmation, ...payload }) => {
+      if (password_confirmation !== payload.password) throw new Error("Hai mật khẩu không khớp.");
+      return api("users", "POST", payload);
+    }, (form) => {
+      const { password, password_confirmation: confirmation } = form.elements;
+      const feedback = element("small", "form-error");
+      feedback.setAttribute("aria-live", "polite");
+      confirmation.after(feedback);
+      const validate = () => {
+        const message = confirmation.value && confirmation.value !== password.value ? "Hai mật khẩu không khớp." : "";
+        confirmation.setCustomValidity(message);
+        feedback.textContent = message;
+      };
+      password.addEventListener("input", validate);
+      confirmation.addEventListener("input", validate);
+    })]
   };
 }
 

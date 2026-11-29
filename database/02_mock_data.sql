@@ -1,4 +1,3 @@
--- Load once on a fresh schema before installing the operational triggers.
 USE supply_chain_g3;
 
 START TRANSACTION;
@@ -48,8 +47,6 @@ INSERT INTO shipment (shipment_id, tracking_number, source_warehouse_id, dest_wa
 ('SH005', 'G3-TRACK-005', 'W004', 'W002', '2026-10-18 08:00:00', '2026-10-20 18:00:00', 'Canceled'),
 ('SH006', 'G3-TRACK-006', 'W001', 'W003', '2026-10-21 08:00:00', '2026-10-23 18:00:00', 'Completed');
 
--- Inventory balances are a snapshot AFTER already-completed shipments.
--- Do not reapply completed historical shipments during initial data loading.
 INSERT INTO inventory (warehouse_id, product_id, quantity_on_hand, last_updated) VALUES
 ('W001', 'P001', 6, '2026-11-01 12:00:00'),
 ('W001', 'P002', 55, '2026-11-01 12:00:00'),
@@ -84,7 +81,6 @@ INSERT INTO inventory (warehouse_id, product_id, quantity_on_hand, last_updated)
 ('W004', 'P008', 10, '2026-11-01 12:00:00'),
 ('W004', 'P011', 30, '2026-11-01 12:00:00');
 
--- Multi-level BOM: P001 -> P009 -> P010, and P006 -> P009 -> P010.
 INSERT INTO product_structure (parent_product_id, child_component_id, quantity_required) VALUES
 ('P001', 'P002', 1),
 ('P001', 'P003', 2),
@@ -128,7 +124,6 @@ INSERT INTO shipment_detail (shipment_id, product_id, shipped_quantity) VALUES
 ('SH006', 'P003', 8),
 ('SH006', 'P010', 10);
 
--- Alerts represent existing low-stock observations; load before installing triggers.
 INSERT INTO restock_alert (alert_id, warehouse_id, product_id, alert_date, status) VALUES
 ('A001', 'W001', 'P001', '2026-11-01 12:05:00', 'Pending'),
 ('A002', 'W001', 'P004', '2026-11-01 12:05:00', 'Pending'),
@@ -144,7 +139,6 @@ INSERT INTO restock_alert (alert_id, warehouse_id, product_id, alert_date, statu
 
 COMMIT;
 
--- Quick verification: expected counts are 4,12,5,8,6,32,11,15,11,11.
 SELECT 'warehouse' AS table_name, COUNT(*) AS row_count FROM warehouse
 UNION ALL SELECT 'product', COUNT(*) FROM product
 UNION ALL SELECT 'supplier', COUNT(*) FROM supplier
