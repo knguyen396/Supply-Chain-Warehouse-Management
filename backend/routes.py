@@ -25,6 +25,32 @@ def register_catalog(path, table, model, create_model=None):
     assignments = ", ".join(f"{name} = %s" for name in editable)
     placeholders = ", ".join(["%s"] * (len(columns) + 1))
 
+    def ensure_supplier_name_available(cursor, supplier_name, record_id=None):
+        if table != "supplier":
+            return
+        query = "SELECT supplier_id FROM supplier WHERE supplier_name = %s"
+        params = [supplier_name]
+        if record_id is not None:
+            query += " AND supplier_id <> %s"
+            params.append(record_id)
+        query += " LIMIT 1"
+        cursor.execute(query, params)
+        if cursor.fetchone():
+            raise HTTPException(409, "A supplier with this name already exists.")
+
+    def ensure_supplier_phone_available(cursor, phone_number, record_id=None):
+        if table != "supplier":
+            return
+        query = "SELECT supplier_id FROM supplier WHERE phone_number = %s"
+        params = [phone_number]
+        if record_id is not None:
+            query += " AND supplier_id <> %s"
+            params.append(record_id)
+        query += " LIMIT 1"
+        cursor.execute(query, params)
+        if cursor.fetchone():
+            raise HTTPException(409, "This phone number is already used by another supplier.")
+
     @api.get(path, name=f"list_{table}", tags=[table])
     def list_records(wid: int = Workspace):
         return rows(f"SELECT {selection} FROM {table} WHERE workspace_id = %s ORDER BY {id_column}", (wid,))
@@ -32,6 +58,8 @@ def register_catalog(path, table, model, create_model=None):
     @api.post(path, name=f"create_{table}", tags=[table], status_code=201)
     def create_record(payload: create_model, wid: int = Workspace):
         with session() as cursor:
+            ensure_supplier_name_available(cursor, getattr(payload, "supplier_name", None))
+            ensure_supplier_phone_available(cursor, getattr(payload, "phone_number", None))
             cursor.execute(
                 f"INSERT INTO {table} (workspace_id, {selection}) VALUES ({placeholders})",
                 (wid, *(getattr(payload, column) for column in columns)),
@@ -45,6 +73,8 @@ def register_catalog(path, table, model, create_model=None):
         with session() as cursor:
             cursor.execute(f"SELECT {id_column} FROM {table} WHERE workspace_id = %s AND {id_column} = %s FOR UPDATE", (wid, record_id))
             required(cursor.fetchone())
+            ensure_supplier_name_available(cursor, getattr(payload, "supplier_name", None), record_id)
+            ensure_supplier_phone_available(cursor, getattr(payload, "phone_number", None), record_id)
             cursor.execute(
                 f"UPDATE {table} SET {assignments} WHERE workspace_id = %s AND {id_column} = %s",
                 (*[getattr(payload, name) for name in editable], wid, record_id),

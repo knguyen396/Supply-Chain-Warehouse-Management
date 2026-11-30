@@ -60,6 +60,16 @@ Trên MySQL Server của bạn, dùng tài khoản có quyền tạo schema, b�
 
 Các script dùng tên schema `supply_chain_g3_workspaces`. **Không chạy lại bộ khởi tạo trên schema đã có dữ liệu.** Bộ SQL mới không tự chuyển tài khoản hay dữ liệu từ `supply_chain_g3`. Trên Railway, khởi tạo schema mới trước, thử đăng nhập và nghiệp vụ với bản Workspace, rồi mới chuyển website chính sang schema mới. Giữ schema cũ để dự phòng và sao lưu dữ liệu cần giữ.
 
+Với database hiện có, chạy [`11_supplier_phone_number.sql`](database/11_supplier_phone_number.sql) sau khi đảm bảo các giá trị `phone_number` hiện tại đều là 11 chữ số. Script có truy vấn kiểm tra trước khi đổi cột thành `VARCHAR(11) NOT NULL` và thêm ràng buộc định dạng.
+
+Với database hiện có, sau khi đảm bảo tên supplier không trùng và không có khoảng trắng thừa ở đầu/cuối, chạy [`12_supplier_name_constraints.sql`](database/12_supplier_name_constraints.sql) để thêm ràng buộc tên không rỗng và duy nhất.
+
+Với database hiện có, chạy [`13_supplier_email_required.sql`](database/13_supplier_email_required.sql) sau khi mọi supplier đã có email hợp lệ không chứa khoảng trắng.
+
+Với database hiện có, chạy [`14_supplier_address_constraints.sql`](database/14_supplier_address_constraints.sql) sau khi mọi địa chỉ supplier đạt giới hạn 100 ký tự và chỉ dùng chữ, số, dấu cách, `, . / - #` trên một dòng.
+
+Với database hiện có, chạy [`15_supplier_phone_unique.sql`](database/15_supplier_phone_unique.sql) sau khi xác nhận không có số điện thoại supplier bị trùng.
+
 ### 3. Cấu hình và tạo workspace đầu tiên
 
 Mở `.env` và điền thông tin kết nối của máy bạn theo [`.env.example`](.env.example):
