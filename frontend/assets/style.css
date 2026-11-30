@@ -175,7 +175,6 @@ form { display: grid; gap: 13px; }
 label { display: grid; gap: 5px; font-size: .89rem; font-weight: 630; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .form-error { color: #9e292e; }
-.field-error { color: #9e292e; font-size: 0.875rem; }
 .detail-header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .line-form { padding: 15px; border: 1px solid var(--line); border-radius: 9px; margin-top: 15px; }
 #notice { position: fixed; bottom: 18px; right: 18px; max-width: min(370px, calc(100% - 36px)); background: #154f3d; color: white; padding: 10px 14px; border-radius: 9px; z-index: 2; }
