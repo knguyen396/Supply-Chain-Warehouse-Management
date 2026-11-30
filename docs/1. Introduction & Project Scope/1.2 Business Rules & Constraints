@@ -15,10 +15,11 @@ The following business rules and constraints define how the database operates:
 
 3.Supplier Order & Purchasing Rules:
 -BR-301: A supplier order must be associated with exactly one valid registered supplier. 
--BR-302 (Supplier Order Line Items): A Pending supplier order may have zero or more line items. A supplier order must have at least one line item before it can transition to Completed. Each line item must have an order_quantity greater than zero.
+-BR-302 (Supplier Order Line Items): A Pending supplier order may have zero or more line items. A supplier order must have at least one line item before it can transition to Completed. Each line item's order_quantity must be between 1 and 10,000, inclusive.
 -BR-303: The unit_price in SupplierOrderDetail represents the actual purchase price of the product for that specific supplier order and may differ from the unit_price recorded in Product.
 -BR-304 (Order Total Consistency): The total_amount of a supplier order shall equal the sum of order_quantity multiplied by unit_price across all associated SupplierOrderDetail records. The system shall maintain consistency when order details are inserted, updated, or deleted. If a supplier order has no line items, its total_amount shall be zero.
 -BR-305 (Supplier Order Status): A new supplier order starts as Pending. A Pending order may transition to Completed or Canceled; neither of these terminal states can transition to another status.
+-BR-306 (Supplier Validation): A supplier name is required, cannot be blank or have leading or trailing whitespace, and must be unique within its workspace. A supplier email is required, must have a valid email format, and cannot contain whitespace. A supplier phone number is required, must contain exactly 11 digits, and must be unique within its workspace. A supplier address is required, must be a single line of no more than 100 characters, contain at least one letter or digit, and use only letters, digits, spaces, and the characters comma, period, slash, hyphen, or number sign.
 
 4.Shipment & Logistics Rules:
 -BR-401: A shipment must specify a valid source warehouse (source_warehouse_id) and destination warehouse (dest_warehouse_id). 
