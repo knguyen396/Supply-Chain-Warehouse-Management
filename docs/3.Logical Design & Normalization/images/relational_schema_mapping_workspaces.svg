@@ -1,0 +1,529 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="1330" viewBox="0 0 1390 1330" role="img" font-family="Arial, sans-serif">
+<title>Relational schema mapping — workspace version</title>
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#e9e9e9" stroke-width="0.65"/></pattern></defs>
+<rect x="0" y="0" width="1390" height="1330" fill="#f9f9f9" stroke="none"/>
+
+<polyline points="315,88 405,88" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="323,83 323,93" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="329,83 329,93" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="405,80 392,88" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="405,96 392,88" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="384" cy="88" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="332" y="64" width="48" height="16" fill="#f9f9f9" stroke="none"/>
+<text x="356" y="76" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">has</text>
+<polyline points="750,99 670,99" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="742,104 742,94" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="736,104 736,94" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="670,91 683,99" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="670,107 683,99" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="691" cy="99" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="687.75" y="73" width="44.5" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="710" y="86" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">joins</text>
+<polyline points="620,157 620,231 1090,231" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="625,165 615,165" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="625,171 615,171" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1090,239 1077,231" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1090,223 1077,231" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="1069" cy="231" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="838.5" y="222" width="79" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="878" y="235" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">authorizes</text>
+<polyline points="142,402 142,476" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="147,410 137,410" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="147,416 137,416" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="134,476 142,463" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="150,476 142,463" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="142" cy="455" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="109.4" y="426" width="65.2" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="142" y="439" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">supplies</text>
+<polyline points="142,658 142,782" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="147,666 137,666" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="147,672 137,672" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="134,782 142,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="150,782 142,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="142" cy="761" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="109.4" y="732" width="65.2" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="142" y="745" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">contains</text>
+<polyline points="421,658 421,677 252,677 252,782" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="426,666 416,666" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="426,672 416,672" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="244,782 252,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="260,782 252,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="252" cy="761" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="212.5" y="716" width="79" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="252" y="729" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">ordered_in</text>
+<polyline points="480,658 480,706 417,706 417,782" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="485,666 475,666" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="485,672 475,672" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="409,782 417,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="425,782 417,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="417" cy="761" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="391.3" y="735" width="51.400000000000006" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="417" y="748" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">parent</text>
+<polyline points="550,658 550,782" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="555,666 545,666" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="555,672 545,672" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="542,782 550,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="558,782 550,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="550" cy="761" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="513.95" y="735" width="72.1" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="550" y="748" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">component</text>
+<polyline points="610,658 610,727 813,727 813,810" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="615,666 605,666" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="615,672 605,672" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="805,810 813,797" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="821,810 813,797" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="813" cy="789" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="776.95" y="758" width="72.1" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="813" y="771" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">stored_at</text>
+<polyline points="646,658 646,683 708,683 708,1112" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="651,666 641,666" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="651,672 641,672" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="700,1112 708,1099" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="716,1112 708,1099" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="708" cy="1091" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="668.5" y="970" width="79" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="708" y="983" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">shipped_in</text>
+<polyline points="1135,642 1135,690 948,690 948,810" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1140,650 1130,650" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1140,656 1130,656" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="940,810 948,797" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="956,810 948,797" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="948" cy="789" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="925.75" y="743" width="44.5" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="948" y="756" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">holds</text>
+<polyline points="1210,642 1210,782" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1215,650 1205,650" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1215,656 1205,656" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1202,782 1210,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1218,782 1210,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="1210" cy="761" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="1184.3" y="726" width="51.400000000000006" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="1210" y="739" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">source</text>
+<polyline points="1307,642 1307,782" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1312,650 1302,650" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1312,656 1302,656" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1299,782 1307,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1315,782 1307,769" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="1307" cy="761" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="1264.05" y="726" width="85.9" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="1307" y="739" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">destination</text>
+<polyline points="887,967 887,1053 466,1053 466,1112" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="892,975 882,975" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="892,981 882,981" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="458,1112 466,1099" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="474,1112 466,1099" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="466" cy="1091" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="429.95" y="1066" width="72.1" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="466" y="1079" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">has_alert</text>
+<polyline points="1258,1014 1258,1134 954,1134" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1263,1022 1253,1022" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="1263,1028 1253,1028" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="954,1126 967,1134" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<polyline points="954,1142 967,1134" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<circle cx="975" cy="1134" r="4.2" fill="#f9f9f9" stroke="#858585"/>
+<rect x="1050.4" y="1125" width="65.2" height="18" fill="#f9f9f9" stroke="none"/>
+<text x="1083" y="1138" text-anchor="middle" font-size="12" font-weight="400" fill="#171717">contains</text>
+<g id="supplier">
+<rect x="22" y="220" width="240" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="142" y="241.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">SUPPLIER</text>
+<rect x="22" y="252" width="240" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M100 252v25 M202 252v25" stroke="#548ff0"/>
+<text x="29" y="269" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="108" y="269" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="232" y="269" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="22" y="277" width="240" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M100 277v25 M202 277v25" stroke="#548ff0"/>
+<text x="29" y="294" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="108" y="294" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">supplier_id</text>
+<text x="232" y="294" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="22" y="302" width="240" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M100 302v25 M202 302v25" stroke="#548ff0"/>
+<text x="29" y="319" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="108" y="319" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">supplier_name</text>
+<text x="232" y="319" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="22" y="327" width="240" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M100 327v25 M202 327v25" stroke="#548ff0"/>
+<text x="29" y="344" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="108" y="344" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">contact_email</text>
+<text x="232" y="344" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="22" y="352" width="240" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M100 352v25 M202 352v25" stroke="#548ff0"/>
+<text x="29" y="369" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="108" y="369" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">phone_number</text>
+<text x="232" y="369" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="22" y="377" width="240" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M100 377v25 M202 377v25" stroke="#548ff0"/>
+<text x="29" y="394" text-anchor="start" font-size="12" font-weight="400" fill="#171717">text</text>
+<text x="108" y="394" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">address</text>
+<text x="232" y="394" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="supplier_order">
+<rect x="22" y="476" width="250" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="147" y="497.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">SUPPLIER_ORDER</text>
+<rect x="22" y="508" width="250" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M100 508v25 M212 508v25" stroke="#548ff0"/>
+<text x="29" y="525" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="108" y="525" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="242" y="525" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="22" y="533" width="250" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M100 533v25 M212 533v25" stroke="#548ff0"/>
+<text x="29" y="550" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="108" y="550" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">order_id</text>
+<text x="242" y="550" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="22" y="558" width="250" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M100 558v25 M212 558v25" stroke="#548ff0"/>
+<text x="29" y="575" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="108" y="575" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">supplier_id</text>
+<text x="242" y="575" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">FK</text>
+<rect x="22" y="583" width="250" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M100 583v25 M212 583v25" stroke="#548ff0"/>
+<text x="29" y="600" text-anchor="start" font-size="12" font-weight="400" fill="#171717">date</text>
+<text x="108" y="600" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">order_date</text>
+<text x="242" y="600" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="22" y="608" width="250" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M100 608v25 M212 608v25" stroke="#548ff0"/>
+<text x="29" y="625" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="108" y="625" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">status</text>
+<text x="242" y="625" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="22" y="633" width="250" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M100 633v25 M212 633v25" stroke="#548ff0"/>
+<text x="29" y="650" text-anchor="start" font-size="12" font-weight="400" fill="#171717">decimal</text>
+<text x="108" y="650" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">total_amount</text>
+<text x="242" y="650" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="product">
+<rect x="390" y="476" width="272" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="526" y="497.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">PRODUCT</text>
+<rect x="390" y="508" width="272" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M468 508v25 M602 508v25" stroke="#548ff0"/>
+<text x="397" y="525" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="476" y="525" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="632" y="525" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="390" y="533" width="272" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M468 533v25 M602 533v25" stroke="#548ff0"/>
+<text x="397" y="550" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="476" y="550" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">product_id</text>
+<text x="632" y="550" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="390" y="558" width="272" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M468 558v25 M602 558v25" stroke="#548ff0"/>
+<text x="397" y="575" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="476" y="575" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">product_name</text>
+<text x="632" y="575" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="390" y="583" width="272" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M468 583v25 M602 583v25" stroke="#548ff0"/>
+<text x="397" y="600" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="476" y="600" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">unit</text>
+<text x="632" y="600" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="390" y="608" width="272" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M468 608v25 M602 608v25" stroke="#548ff0"/>
+<text x="397" y="625" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int</text>
+<text x="476" y="625" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">min_reorder_level</text>
+<text x="632" y="625" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="390" y="633" width="272" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M468 633v25 M602 633v25" stroke="#548ff0"/>
+<text x="397" y="650" text-anchor="start" font-size="12" font-weight="400" fill="#171717">decimal</text>
+<text x="476" y="650" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">unit_price</text>
+<text x="632" y="650" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="warehouse">
+<rect x="1110" y="485" width="250" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="1235" y="506.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">WAREHOUSE</text>
+<rect x="1110" y="517" width="250" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1188 517v25 M1300 517v25" stroke="#548ff0"/>
+<text x="1117" y="534" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="1196" y="534" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="1330" y="534" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="1110" y="542" width="250" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1188 542v25 M1300 542v25" stroke="#548ff0"/>
+<text x="1117" y="559" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="1196" y="559" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">warehouse_id</text>
+<text x="1330" y="559" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="1110" y="567" width="250" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1188 567v25 M1300 567v25" stroke="#548ff0"/>
+<text x="1117" y="584" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="1196" y="584" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">warehouse_name</text>
+<text x="1330" y="584" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="1110" y="592" width="250" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1188 592v25 M1300 592v25" stroke="#548ff0"/>
+<text x="1117" y="609" text-anchor="start" font-size="12" font-weight="400" fill="#171717">text</text>
+<text x="1196" y="609" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">location_address</text>
+<text x="1330" y="609" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="1110" y="617" width="250" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1188 617v25 M1300 617v25" stroke="#548ff0"/>
+<text x="1117" y="634" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int</text>
+<text x="1196" y="634" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">capacity</text>
+<text x="1330" y="634" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="supplier_order_detail">
+<rect x="38" y="782" width="270" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="173" y="803.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">SUPPLIER_ORDER_DETAIL</text>
+<rect x="38" y="814" width="270" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M116 814v25 M248 814v25" stroke="#548ff0"/>
+<text x="45" y="831" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="124" y="831" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="278" y="831" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="38" y="839" width="270" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M116 839v25 M248 839v25" stroke="#548ff0"/>
+<text x="45" y="856" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="124" y="856" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">order_id</text>
+<text x="278" y="856" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="38" y="864" width="270" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M116 864v25 M248 864v25" stroke="#548ff0"/>
+<text x="45" y="881" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="124" y="881" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">product_id</text>
+<text x="278" y="881" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="38" y="889" width="270" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M116 889v25 M248 889v25" stroke="#548ff0"/>
+<text x="45" y="906" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int</text>
+<text x="124" y="906" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">order_quantity</text>
+<text x="278" y="906" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="38" y="914" width="270" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M116 914v25 M248 914v25" stroke="#548ff0"/>
+<text x="45" y="931" text-anchor="start" font-size="12" font-weight="400" fill="#171717">decimal</text>
+<text x="124" y="931" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">unit_price</text>
+<text x="278" y="931" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="product_structure">
+<rect x="350" y="782" width="287" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="493.5" y="803.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">PRODUCT_STRUCTURE</text>
+<rect x="350" y="814" width="287" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M428 814v25 M577 814v25" stroke="#548ff0"/>
+<text x="357" y="831" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="436" y="831" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="607" y="831" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="350" y="839" width="287" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M428 839v25 M577 839v25" stroke="#548ff0"/>
+<text x="357" y="856" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="436" y="856" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">parent_product_id</text>
+<text x="607" y="856" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="350" y="864" width="287" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M428 864v25 M577 864v25" stroke="#548ff0"/>
+<text x="357" y="881" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="436" y="881" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">child_component_id</text>
+<text x="607" y="881" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="350" y="889" width="287" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M428 889v25 M577 889v25" stroke="#548ff0"/>
+<text x="357" y="906" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int</text>
+<text x="436" y="906" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">quantity_required</text>
+<text x="607" y="906" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="inventory">
+<rect x="749" y="810" width="270" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="884" y="831.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">INVENTORY</text>
+<rect x="749" y="842" width="270" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M827 842v25 M959 842v25" stroke="#548ff0"/>
+<text x="756" y="859" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="835" y="859" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="989" y="859" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="749" y="867" width="270" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M827 867v25 M959 867v25" stroke="#548ff0"/>
+<text x="756" y="884" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="835" y="884" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">warehouse_id</text>
+<text x="989" y="884" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="749" y="892" width="270" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M827 892v25 M959 892v25" stroke="#548ff0"/>
+<text x="756" y="909" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="835" y="909" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">product_id</text>
+<text x="989" y="909" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="749" y="917" width="270" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M827 917v25 M959 917v25" stroke="#548ff0"/>
+<text x="756" y="934" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int</text>
+<text x="835" y="934" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">quantity_on_hand</text>
+<text x="989" y="934" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="749" y="942" width="270" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M827 942v25 M959 942v25" stroke="#548ff0"/>
+<text x="756" y="959" text-anchor="start" font-size="12" font-weight="400" fill="#171717">datetime</text>
+<text x="835" y="959" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">last_updated</text>
+<text x="989" y="959" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="shipment">
+<rect x="1067" y="782" width="303" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="1218.5" y="803.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">SHIPMENT</text>
+<rect x="1067" y="814" width="303" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1145 814v25 M1310 814v25" stroke="#548ff0"/>
+<text x="1074" y="831" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="1153" y="831" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="1340" y="831" text-anchor="middle" font-size="9.3" font-weight="400" fill="#171717">PK, FK, UQ</text>
+<rect x="1067" y="839" width="303" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1145 839v25 M1310 839v25" stroke="#548ff0"/>
+<text x="1074" y="856" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="1153" y="856" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">shipment_id</text>
+<text x="1340" y="856" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="1067" y="864" width="303" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1145 864v25 M1310 864v25" stroke="#548ff0"/>
+<text x="1074" y="881" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="1153" y="881" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">tracking_number</text>
+<text x="1340" y="881" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">UQ</text>
+<rect x="1067" y="889" width="303" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1145 889v25 M1310 889v25" stroke="#548ff0"/>
+<text x="1074" y="906" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="1153" y="906" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">source_warehouse_id</text>
+<text x="1340" y="906" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">FK</text>
+<rect x="1067" y="914" width="303" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1145 914v25 M1310 914v25" stroke="#548ff0"/>
+<text x="1074" y="931" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="1153" y="931" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">dest_warehouse_id</text>
+<text x="1340" y="931" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">FK</text>
+<rect x="1067" y="939" width="303" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1145 939v25 M1310 939v25" stroke="#548ff0"/>
+<text x="1074" y="956" text-anchor="start" font-size="12" font-weight="400" fill="#171717">datetime</text>
+<text x="1153" y="956" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">dispatch_date</text>
+<text x="1340" y="956" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="1067" y="964" width="303" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1145 964v25 M1310 964v25" stroke="#548ff0"/>
+<text x="1074" y="981" text-anchor="start" font-size="12" font-weight="400" fill="#171717">datetime</text>
+<text x="1153" y="981" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">estimated_arrival</text>
+<text x="1340" y="981" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="1067" y="989" width="303" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1145 989v25 M1310 989v25" stroke="#548ff0"/>
+<text x="1074" y="1006" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="1153" y="1006" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">status</text>
+<text x="1340" y="1006" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="restock_alert">
+<rect x="340" y="1112" width="253" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="466.5" y="1133.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">RESTOCK_ALERT</text>
+<rect x="340" y="1144" width="253" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M418 1144v25 M533 1144v25" stroke="#548ff0"/>
+<text x="347" y="1161" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="426" y="1161" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="563" y="1161" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="340" y="1169" width="253" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M418 1169v25 M533 1169v25" stroke="#548ff0"/>
+<text x="347" y="1186" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="426" y="1186" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">alert_id</text>
+<text x="563" y="1186" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="340" y="1194" width="253" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M418 1194v25 M533 1194v25" stroke="#548ff0"/>
+<text x="347" y="1211" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="426" y="1211" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">warehouse_id</text>
+<text x="563" y="1211" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">FK</text>
+<rect x="340" y="1219" width="253" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M418 1219v25 M533 1219v25" stroke="#548ff0"/>
+<text x="347" y="1236" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="426" y="1236" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">product_id</text>
+<text x="563" y="1236" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">FK</text>
+<rect x="340" y="1244" width="253" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M418 1244v25 M533 1244v25" stroke="#548ff0"/>
+<text x="347" y="1261" text-anchor="start" font-size="12" font-weight="400" fill="#171717">datetime</text>
+<text x="426" y="1261" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">alert_date</text>
+<text x="563" y="1261" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="340" y="1269" width="253" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M418 1269v25 M533 1269v25" stroke="#548ff0"/>
+<text x="347" y="1286" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="426" y="1286" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">status</text>
+<text x="563" y="1286" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="shipment_detail">
+<rect x="676" y="1112" width="278" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="815" y="1133.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">SHIPMENT_DETAIL</text>
+<rect x="676" y="1144" width="278" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M754 1144v25 M894 1144v25" stroke="#548ff0"/>
+<text x="683" y="1161" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="762" y="1161" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="924" y="1161" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="676" y="1169" width="278" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M754 1169v25 M894 1169v25" stroke="#548ff0"/>
+<text x="683" y="1186" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="762" y="1186" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">shipment_id</text>
+<text x="924" y="1186" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="676" y="1194" width="278" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M754 1194v25 M894 1194v25" stroke="#548ff0"/>
+<text x="683" y="1211" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="762" y="1211" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">product_id</text>
+<text x="924" y="1211" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="676" y="1219" width="278" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M754 1219v25 M894 1219v25" stroke="#548ff0"/>
+<text x="683" y="1236" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int</text>
+<text x="762" y="1236" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">shipped_quantity</text>
+<text x="924" y="1236" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="workspace">
+<rect x="70" y="50" width="245" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="192.5" y="71.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">WORKSPACE</text>
+<rect x="70" y="82" width="245" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M148 82v25 M255 82v25" stroke="#548ff0"/>
+<text x="77" y="99" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="156" y="99" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="285" y="99" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="70" y="107" width="245" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M148 107v25 M255 107v25" stroke="#548ff0"/>
+<text x="77" y="124" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="156" y="124" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">name</text>
+<text x="285" y="124" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="workspace_member">
+<rect x="405" y="50" width="265" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="537.5" y="71.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">WORKSPACE_MEMBER</text>
+<rect x="405" y="82" width="265" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M483 82v25 M610 82v25" stroke="#548ff0"/>
+<text x="412" y="99" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="491" y="99" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="640" y="99" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="405" y="107" width="265" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M483 107v25 M610 107v25" stroke="#548ff0"/>
+<text x="412" y="124" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int unsigned</text>
+<text x="491" y="124" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">user_id</text>
+<text x="640" y="124" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK, FK</text>
+<rect x="405" y="132" width="265" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M483 132v25 M610 132v25" stroke="#548ff0"/>
+<text x="412" y="149" text-anchor="start" font-size="12" font-weight="400" fill="#171717">enum</text>
+<text x="491" y="149" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">role</text>
+<text x="640" y="149" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="app_user">
+<rect x="750" y="29" width="275" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="887.5" y="50.120000000000005" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">APP_USER</text>
+<rect x="750" y="61" width="275" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M828 61v25 M965 61v25" stroke="#548ff0"/>
+<text x="757" y="78" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int unsigned</text>
+<text x="836" y="78" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">user_id</text>
+<text x="995" y="78" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="750" y="86" width="275" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M828 86v25 M965 86v25" stroke="#548ff0"/>
+<text x="757" y="103" text-anchor="start" font-size="12" font-weight="400" fill="#171717">varchar</text>
+<text x="836" y="103" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">username</text>
+<text x="995" y="103" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">UQ</text>
+<rect x="750" y="111" width="275" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M828 111v25 M965 111v25" stroke="#548ff0"/>
+<text x="757" y="128" text-anchor="start" font-size="12" font-weight="400" fill="#171717">char</text>
+<text x="836" y="128" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">password_hash</text>
+<text x="995" y="128" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="750" y="136" width="275" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M828 136v25 M965 136v25" stroke="#548ff0"/>
+<text x="757" y="153" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int unsigned</text>
+<text x="836" y="153" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">failed_attempts</text>
+<text x="995" y="153" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+<rect x="750" y="161" width="275" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M828 161v25 M965 161v25" stroke="#548ff0"/>
+<text x="757" y="178" text-anchor="start" font-size="12" font-weight="400" fill="#171717">datetime</text>
+<text x="836" y="178" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">retry_after</text>
+<text x="995" y="178" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<g id="app_session">
+<rect x="1090" y="183" width="260" height="32" fill="#dce7f8" stroke="#548ff0"/>
+<text x="1220" y="204.12" text-anchor="middle" font-size="15" font-weight="400" fill="#171717">APP_SESSION</text>
+<rect x="1090" y="215" width="260" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1168 215v25 M1290 215v25" stroke="#548ff0"/>
+<text x="1097" y="232" text-anchor="start" font-size="12" font-weight="400" fill="#171717">binary</text>
+<text x="1176" y="232" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">token_hash</text>
+<text x="1320" y="232" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">PK</text>
+<rect x="1090" y="240" width="260" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1168 240v25 M1290 240v25" stroke="#548ff0"/>
+<text x="1097" y="257" text-anchor="start" font-size="12" font-weight="400" fill="#171717">int unsigned</text>
+<text x="1176" y="257" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">user_id</text>
+<text x="1320" y="257" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">FK</text>
+<rect x="1090" y="265" width="260" height="25" fill="#fdfdfd" stroke="#548ff0"/>
+<path d="M1168 265v25 M1290 265v25" stroke="#548ff0"/>
+<text x="1097" y="282" text-anchor="start" font-size="10" font-weight="400" fill="#171717">bigint unsigned</text>
+<text x="1176" y="282" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">workspace_id</text>
+<text x="1320" y="282" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">FK</text>
+<rect x="1090" y="290" width="260" height="25" fill="#f1f5fb" stroke="#548ff0"/>
+<path d="M1168 290v25 M1290 290v25" stroke="#548ff0"/>
+<text x="1097" y="307" text-anchor="start" font-size="12" font-weight="400" fill="#171717">datetime</text>
+<text x="1176" y="307" text-anchor="start" font-size="12.7" font-weight="400" fill="#171717">expires_at</text>
+<text x="1320" y="307" text-anchor="middle" font-size="11" font-weight="400" fill="#171717"></text>
+</g>
+<text x="40" y="195" text-anchor="start" font-size="13" font-weight="400" fill="#424242">All 10 operational tables reference WORKSPACE via workspace_id.</text>
+<text x="35" y="1306" text-anchor="start" font-size="13" font-weight="400" fill="#171717">PK = primary key   ·   FK = foreign key   ·   UQ = unique key (for SHIPMENT: workspace_id + tracking_number)</text>
+</svg>

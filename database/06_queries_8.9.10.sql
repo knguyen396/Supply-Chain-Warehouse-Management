@@ -1,11 +1,6 @@
-USE supply_chain_g3;
+USE supply_chain_g3_workspaces;
 
-
--- =========================================
--- QUERY 8: PRODUCTS NEVER ORDERED
--- Purpose: Find products that have never
--- appeared in any supplier order.
--- =========================================
+SET @workspace_id = COALESCE(@workspace_id, (SELECT MIN(workspace_id) FROM workspace WHERE name = 'Demo G3'));
 
 SELECT
     p.product_id,
@@ -13,19 +8,12 @@ SELECT
     p.unit,
     p.unit_price
 FROM product p
-WHERE NOT EXISTS (
+WHERE p.workspace_id = @workspace_id AND NOT EXISTS (
     SELECT 1
     FROM supplier_order_detail sod
-    WHERE sod.product_id = p.product_id
+    WHERE sod.workspace_id = p.workspace_id AND sod.product_id = p.product_id
 )
 ORDER BY p.product_id;
-
-
--- =========================================
--- QUERY 9: WAREHOUSE WITH HIGHEST INVENTORY
--- Purpose: Find the warehouse(s) with the
--- highest total inventory quantity.
--- =========================================
 
 WITH warehouse_totals AS (
     SELECT
@@ -34,7 +22,8 @@ WITH warehouse_totals AS (
         SUM(COALESCE(i.quantity_on_hand, 0)) AS total_inventory_quantity
     FROM warehouse w
     LEFT JOIN inventory i
-        ON w.warehouse_id = i.warehouse_id
+        ON w.workspace_id = i.workspace_id AND w.warehouse_id = i.warehouse_id
+    WHERE w.workspace_id = @workspace_id
     GROUP BY
         w.warehouse_id,
         w.warehouse_name
@@ -50,14 +39,6 @@ WHERE total_inventory_quantity = (
 )
 ORDER BY warehouse_id;
 
-
--- =========================================
--- QUERY 10: RANK PRODUCTS BY SHIPPED QUANTITY
--- Purpose: Rank products based on their
--- quantities on completed shipments. Products without completed
--- shipments remain in the result with a quantity of zero.
--- =========================================
-
 SELECT
     p.product_id,
     p.product_name,
@@ -67,9 +48,10 @@ SELECT
     ) AS product_rank
 FROM product p
 LEFT JOIN shipment_detail sd
-    ON p.product_id = sd.product_id
+    ON p.workspace_id = sd.workspace_id AND p.product_id = sd.product_id
 LEFT JOIN shipment sh
-    ON sh.shipment_id = sd.shipment_id
+    ON sh.workspace_id = sd.workspace_id AND sh.shipment_id = sd.shipment_id
+WHERE p.workspace_id = @workspace_id
 GROUP BY
     p.product_id,
     p.product_name

@@ -2,6 +2,8 @@
 
 The primary objective of the Supply Chain & Warehouse Logistics Network Management System is to provide a centralized, robust relational database platform to track inventory across multiple geographically distributed warehouses, manage supplier purchasing workflows, monitor multi-stage shipment logistics, and support multi-level component assembly operations. 
 
+The platform hosts independent workspaces. Each workspace has its own warehouses, products, suppliers, inventory, purchase orders, shipments, bills of materials, and restock alerts.
+
 Specifically, the system addresses key operational capabilities:
 
 -Multi-Warehouse Inventory Visibility: Tracking real-time stock levels of products across different physical locations. 
@@ -13,10 +15,13 @@ Specifically, the system addresses key operational capabilities:
 
 A. User Requirements (UR)
 
--UR-01 (Warehouse Manager): The Warehouse Manager must be able to view inventory balances across all physical warehouses and record stock movements. 
+-UR-01 (Warehouse Manager): The Warehouse Manager must be able to view inventory balances across the physical warehouses in the active workspace and record stock movements there.
 -UR-02 (Procurement Specialist): The Procurement Specialist must be able to create purchase orders for suppliers when product stock falls below minimum thresholds. 
 -UR-03 (Logistics Coordinator): The Logistics Coordinator must be able to dispatch shipments between warehouses and update arrival statuses. 
 -UR-04 (Assembly/Production Supervisor): The Assembly Supervisor must be able to inspect product structures to identify sub-components required for assembling higher-level finished goods. 
+-UR-05 (Workspace Access): A new user must be able to register and create a workspace. An authenticated user must be able to create another workspace or switch between workspaces of which they are a member.
+
+The job titles above describe operational needs, not a one-to-one list of application roles.
 
 B. System Capabilities (SC)
 
@@ -24,6 +29,8 @@ B. System Capabilities (SC)
 -SC-02 (Automated Restock Alerting): The system shall evaluate stock balances against min_reorder_level and raise alerts when quantity_on_hand falls below min_reorder_level.
 -SC-03 (Recursive BOM Traversal): The system shall support recursive relationships allowing arbitrary depths of component-subcomponent relationships. 
 -SC-04 (Current Status Tracking) — The system shall store the current status of each supplier order and shipment. Allowed status values and transitions are defined by BR-305 and BR-406.
+-SC-05 (Workspace Membership and Roles): The system shall assign the workspace creator the administrator role in the new workspace and authorize operations based on the membership role in the active workspace.
+-SC-06 (CSV Import): Authorized users shall be able to map CSV columns, preview validation results, and confirm bulk imports for warehouses, products, or inventory in the active workspace.
 
 C. Non-Functional Requirements (NFR)
 
@@ -33,7 +40,7 @@ C. Non-Functional Requirements (NFR)
 
 -NFR-03 (Performance):** The system shall support efficient retrieval of inventory, supplier orders, and shipment information through appropriate indexing and query optimization. Query performance shall be evaluated using a representative test dataset.
 
--NFR-04 (Security):** The system shall restrict database modification operations to authorized users and use parameterized queries to prevent SQL injection attacks.
+-NFR-04 (Security and Workspace Isolation): The system shall restrict reads and writes to authorized users according to their role in the active workspace. Application queries shall use parameters for user-supplied SQL values.
 
 -NFR-05 (Maintainability):** Database tables, attributes, constraints, and SQL scripts shall follow consistent naming conventions to improve readability and maintainability.
 

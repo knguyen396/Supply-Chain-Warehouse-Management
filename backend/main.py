@@ -7,12 +7,14 @@ from fastapi.staticfiles import StaticFiles
 from pymysql import MySQLError
 
 from .auth import auth
+from .csv_import import router as csv_import
 from .database import ROOT
 from .routes import api
 
 app = FastAPI(title="Warehouse Logistics API", version="1.0.0")
 app.include_router(auth)
 app.include_router(api)
+app.include_router(csv_import)
 app.mount("/assets", StaticFiles(directory=ROOT / "frontend" / "assets"), name="assets")
 
 BUSINESS_MESSAGES = {
@@ -33,6 +35,33 @@ def home():
 async def validation_error(request: Request, exc: RequestValidationError):
     error = exc.errors()[0]
     field = ".".join(str(part) for part in error["loc"][1:])
+    if error["loc"] == ("body", "order_quantity"):
+        return JSONResponse({"detail": "Số lượng đơn nhập phải là số nguyên từ 1 đến 10.000."}, status_code=422)
+    quantity_labels = {
+        "capacity": "Sức chứa kho",
+        "quantity_on_hand": "Số lượng tồn kho",
+        "min_reorder_level": "Ngưỡng nhập lại",
+        "shipped_quantity": "Số lượng chuyển kho",
+    }
+    if error["loc"][0] == "body" and field in quantity_labels and error["type"] == "less_than_equal":
+        return JSONResponse({"detail": f"{quantity_labels[field]} không được vượt quá 100.000."}, status_code=422)
+    supplier_fields = {
+        "contact_email": "Email",
+        "phone_number": "Số điện thoại",
+        "address": "Địa chỉ",
+    }
+    if request.url.path.split("/")[:3] == ["", "api", "suppliers"] and field in supplier_fields:
+        label = supplier_fields[field]
+        message = {
+            "missing": f"{label} nhà cung cấp là bắt buộc.",
+            "string_type": f"{label} nhà cung cấp phải là văn bản và không được để trống.",
+            "string_too_short": f"{label} nhà cung cấp không được để trống.",
+            "string_too_long": f"{label} nhà cung cấp quá dài.",
+        }.get(error["type"])
+        if message is None and error["type"] == "value_error":
+            message = str(error["ctx"]["error"])
+        if message:
+            return JSONResponse({"detail": message}, status_code=422)
     return JSONResponse({"detail": f"{field}: {error['msg']}"}, status_code=422)
 
 
@@ -53,8 +82,8 @@ async def database_error(request: Request, exc: MySQLError):
         1205: (409, "Dữ liệu đang được cập nhật. Hãy thử lại."),
         1213: (409, "Có thao tác đồng thời trên cùng dữ liệu. Hãy thử lại."),
         1045: (503, "Không thể đăng nhập MySQL. Hãy kiểm tra cấu hình .env."),
-        1049: (503, "Chưa tìm thấy schema. Hãy cài bộ SQL Phase 3."),
-        1146: (503, "Thiếu bảng hoặc view. Hãy kiểm tra bộ SQL Phase 3 và 09_app_auth.sql."),
+        1049: (503, "Chưa tìm thấy schema. Hãy cài bộ SQL workspace."),
+        1146: (503, "Thiếu bảng hoặc view. Hãy kiểm tra bộ SQL workspace."),
         2003: (503, "Không kết nối được MySQL. Hãy kiểm tra máy chủ và .env."),
     }
     if code not in messages:
