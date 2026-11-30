@@ -307,11 +307,11 @@ Lượt xác minh local cho bản Workspace đã ghi nhận **27/27 kiểm tra S
 
 ## Thành viên
 
-| Họ và tên | Mã số sinh viên | GitHub | Công việc | Truy vấn và nội dung demo |
+| Họ và tên | Mã số sinh viên | GitHub | Công việc |
 | --- | --- | --- | --- | --- |
-| Phạm Cao Gia Khang | N24DECE076 | [giakhangcd](https://github.com/giakhangcd) | Viết schema và dữ liệu mẫu; tích hợp ứng dụng; kiểm thử đăng nhập, phân quyền và danh mục; viết README, báo cáo, triển khai Railway, phân công và tổng hợp công việc. | Q1 — đối chiếu danh mục và tổng tồn theo sản phẩm. |
-| Nguyễn Gia Kiệt | N24DECE079 | [knguyen396](https://github.com/knguyen396) | Viết view và truy vấn SQL; kiểm thử nhà cung cấp, đơn nhập hàng và đồng bộ tổng tiền. | Q4, Q5, Q8 và `vw_supplier_order_summary`. |
-| Vũ Hoàng Khang | N24DECE077 | [hkang263](https://github.com/hkang263) | Viết các truy vấn báo cáo SQL; kiểm thử trang Tổng quan, tồn kho và cảnh báo nhập hàng. | Q2, Q3, Q9 và `vw_inventory_status`. |
-| Trương Tuấn Huy | N22DCDK032 | [tuanhuy060](https://github.com/tuanhuy060) | Viết trigger và kịch bản kiểm thử SQL; kiểm thử chuyển kho và cấu trúc sản phẩm (BOM). | Q6, Q7, Q10 — chuyển kho và BOM. |
+| Phạm Cao Gia Khang | N24DECE076 | [giakhangcd](https://github.com/giakhangcd) | Viết schema và dữ liệu mẫu; tích hợp ứng dụng; đăng nhập, phân quyền và kho; triển khai Railway, phân công và tổng hợp công việc; Q1 - Q2. |
+| Nguyễn Gia Kiệt | N24DECE079 | [knguyen396](https://github.com/knguyen396) | Viết view và truy vấn SQL;nhà cung cấp, đơn nhập hàng và đồng bộ tổng tiền,làm tài liệu; Q3 - Q5. |
+| Vũ Hoàng Khang | N24DECE077 | [hkang263](https://github.com/hkang263) | Viết các truy vấn báo cáo SQL;trang Tổng quan, tồn kho và cảnh báo nhập hàng; Q6 - Q8. |
+| Trương Tuấn Huy | N22DCDK032 | [tuanhuy060](https://github.com/tuanhuy060) | Viết trigger và kịch bản kiểm thử SQL;chuyển kho và cấu trúc sản phẩm (BOM); Q9 - Q10. |
 
 Phân công truy vấn ở bảng trên dùng cho kiểm thử và trình diễn; các file SQL vẫn giữ nguyên.
