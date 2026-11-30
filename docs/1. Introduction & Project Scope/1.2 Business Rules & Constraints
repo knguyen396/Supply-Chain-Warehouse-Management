@@ -4,7 +4,7 @@ The following business rules and constraints define how the database operates:
 
 1.Inventory & Warehouse Constraints:
 
--BR-101: A warehouse identifier (warehouse_id) must be unique within its workspace. Each warehouse must have a defined storage capacity greater than zero (capacity > 0).
+-BR-101: A warehouse identifier (warehouse_id) must be unique within its workspace. Each warehouse must have a defined storage capacity greater than zero (capacity > 0). The API rejects stock increases, CSV imports and inbound shipment completion that would exceed the warehouse's total capacity. It also rejects reducing capacity below current total stock.
 -BR-102: A product can be stored in zero or multiple warehouses. The quantity_on_hand in any warehouse cannot be negative (quantity_on_hand >= 0). 
 -BR-103 (Restock Constraint): On inventory creation or update, or when a product's min_reorder_level changes, the system shall create a Pending restock alert for an inventory record below its threshold if no Pending alert already exists for that record in the same workspace.
 -BR-104 (Application Input Limits): Warehouse capacity accepts 1–100,000. Stock counts entered directly and product reorder thresholds accept 0–100,000. The limits are inclusive and apply to application input, including CSV import; they do not cap stock calculated by a shipment trigger.
@@ -31,7 +31,7 @@ The following business rules and constraints define how the database operates:
 -BR-405 (Shipment Quantity Constraint): A shipment cannot be completed if the source warehouse does not have sufficient quantity_on_hand for the shipped product.
   The application accepts a shipped_quantity of 1–100,000 per shipment line; MySQL requires a positive quantity but does not enforce the application maximum.
 -BR-406: A new shipment starts as Pending. It can transition from Pending to In-Transit or Canceled, or from In-Transit to Completed. A Pending shipment may have zero or more line items. A shipment must have at least one line item before it can transition to In-Transit and must retain at least one line item while In-Transit or Completed.
--BR-407 (Restock Alert Status): A restock alert is created as Pending. It can be marked Resolved by an authorized user. The system also resolves Pending alerts when a stock or reorder-threshold update leaves inventory at or above the threshold.
+-BR-407 (Restock Alert Status): A restock alert is created as Pending. The system resolves Pending alerts when a stock or reorder-threshold update leaves inventory at or above the threshold. Alerts cannot be resolved manually in the application.
 
 5. Workspace and Access Rules:
 

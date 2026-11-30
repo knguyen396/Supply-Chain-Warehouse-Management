@@ -347,6 +347,40 @@ async function warehouseForm(row) {
   });
 }
 
+async function showBom(product, workspace = account?.workspace_id) {
+  const path = "products/" + encodeURIComponent(product.product_id) + "/bom";
+  const writable = canWrite("products");
+  const [data, products] = await Promise.all([
+    api(path, "GET", undefined, workspace),
+    writable ? api("products", "GET", undefined, workspace) : []
+  ]);
+  if (!account || account.workspace_id !== workspace) return;
+  const content = element("div", "", table(data, [column("Cấp", "depth"), column("Mã cha", "parent_product_id"),
+    column("Linh kiện", "product_name"), column("SL mỗi cấp", "quantity_required", formatNumber),
+    column("SL quy đổi", "total_quantity", formatNumber)]));
+  if (writable) {
+    const direct = new Set(data.filter((row) => row.depth === 1).map((row) => row.child_component_id));
+    const available = products.filter((row) => row.product_id !== product.product_id && !direct.has(row.product_id));
+    if (available.length) {
+      const add = button("Thêm linh kiện", () => {
+        const form = makeForm([
+          { name: "child_component_id", label: "Linh kiện", options: optionsFor(available, "product_id", "product_name") },
+          qty("quantity_required", "Số lượng cho 1 sản phẩm cha", 1)
+        ], async (payload) => {
+          await api(path, "POST", payload, workspace);
+          notify("Đã thêm linh kiện.");
+          if (modal.open && modalContent.contains(form)) await showBom(product, workspace);
+        }, "Lưu linh kiện");
+        add.replaceWith(form);
+      }, "primary");
+      content.append(add);
+    } else {
+      content.append(element("p", "state", "Không còn sản phẩm nào để chọn làm linh kiện trực tiếp."));
+    }
+  }
+  openModal("BOM · " + product.product_name, content);
+}
+
 const catalogs = {
   warehouses: {
     label: "kho", fields: [id("warehouse_id", "Mã kho"), textField("warehouse_name", "Tên kho")],
@@ -359,12 +393,7 @@ const catalogs = {
       textField("unit", "Đơn vị", 20), qty("min_reorder_level", "Ngưỡng nhập"), price("Đơn giá")],
     columns: [column("Mã", "product_id"), column("Sản phẩm", "product_name"), column("Đơn vị", "unit"),
       column("Ngưỡng nhập", "min_reorder_level", formatNumber), column("Đơn giá", "unit_price", money)],
-    extra: (row) => button("Xem BOM", async () => {
-      const data = await api("products/" + encodeURIComponent(row.product_id) + "/bom");
-      openModal("BOM · " + row.product_name, table(data, [column("Cấp", "depth"), column("Mã cha", "parent_product_id"),
-        column("Linh kiện", "product_name"), column("SL mỗi cấp", "quantity_required", formatNumber),
-        column("SL quy đổi", "total_quantity", formatNumber)]));
-    })
+    extra: (row) => button("Xem BOM", () => showBom(row))
   },
   suppliers: {
     label: "nhà cung cấp", fields: [id("supplier_id", "Mã nhà cung cấp"), textField("supplier_name", "Tên nhà cung cấp"),
@@ -472,12 +501,7 @@ async function inventory(initial) {
 
 async function alerts() {
   const data = await api("alerts");
-  return { body: filtered(data, [...alertColumns, column("Thời điểm", "alert_date", formatDate),
-    ["Thao tác", (row) => row.status === "Pending" && canWrite("alerts") ? button("Đánh dấu đã xử lý", async () => {
-      await api("alerts/" + encodeURIComponent(row.alert_id) + "/resolve", "PATCH");
-      notify("Đã xử lý cảnh báo.");
-      await render();
-    }) : "—"]
+  return { body: filtered(data, [...alertColumns, column("Thời điểm", "alert_date", formatDate)
   ], { searchKeys: ["product_name", "product_id", "warehouse_name", "alert_id"],
     filters: [["Tất cả trạng thái", "status", statusOptions(["Pending", "Resolved"])]] }) };
 }

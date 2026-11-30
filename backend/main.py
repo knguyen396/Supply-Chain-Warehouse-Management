@@ -18,6 +18,8 @@ app.include_router(csv_import)
 app.mount("/assets", StaticFiles(directory=ROOT / "frontend" / "assets"), name="assets")
 
 BUSINESS_MESSAGES = {
+    "BOM cycle: product cannot contain itself": "Không thể chọn chính sản phẩm này làm linh kiện.",
+    "BOM cycle: indirect cycle detected": "Không thể thêm linh kiện vì sẽ tạo vòng lặp trong BOM.",
     "Insufficient source inventory": "Kho nguồn không đủ hàng để hoàn tất chuyến.",
     "Cannot dispatch or complete shipment without details": "Chuyến hàng cần ít nhất một dòng sản phẩm.",
     "Cannot complete supplier order without details": "Đơn nhập cần ít nhất một dòng sản phẩm.",
@@ -37,6 +39,8 @@ async def validation_error(request: Request, exc: RequestValidationError):
     field = ".".join(str(part) for part in error["loc"][1:])
     if error["loc"] == ("body", "order_quantity"):
         return JSONResponse({"detail": "Số lượng đơn nhập phải là số nguyên từ 1 đến 10.000."}, status_code=422)
+    if error["loc"] == ("body", "quantity_required"):
+        return JSONResponse({"detail": "Số lượng linh kiện phải là số nguyên từ 1 đến 100.000."}, status_code=422)
     quantity_labels = {
         "capacity": "Sức chứa kho",
         "quantity_on_hand": "Số lượng tồn kho",

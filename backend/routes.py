@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from .auth import authorized, permissions, workspace_id
-from .database import rows, session
+from .database import catalog_name_key, catalog_name_keys, lock_workspace, rows, session, warehouse_capacity
 from .schemas import (
-    Identifier, Order, OrderLine, OrderStatus, Product, Shipment, ShipmentLine,
+    BomComponent, Identifier, Order, OrderLine, OrderStatus, Product, Shipment, ShipmentLine,
     ShipmentStatus, Stock, Supplier, Warehouse, WarehouseCreate,
 )
 
@@ -17,6 +17,13 @@ def required(value):
     return value
 
 
+def check_capacity(warehouse, stock, capacity=None):
+    limit = warehouse["capacity"] if capacity is None else capacity
+    if stock > limit:
+        raise HTTPException(409,
+                            f"Kho {warehouse['warehouse_id']} sẽ có {int(stock)} đơn vị, vượt sức chứa {limit}.")
+
+
 def register_catalog(path, table, model, create_model=None):
     create_model = create_model or model
     columns = list(model.model_fields)
@@ -24,6 +31,15 @@ def register_catalog(path, table, model, create_model=None):
     selection = ", ".join(columns)
     assignments = ", ".join(f"{name} = %s" for name in editable)
     placeholders = ", ".join(["%s"] * (len(columns) + 1))
+    label = {"warehouse": "kho", "supplier": "nhà cung cấp"}.get(table)
+
+    def check_name(cursor, wid, payload, exclude_id=None):
+        if label is None:
+            return
+        lock_workspace(cursor, wid)
+        name = getattr(payload, f"{table}_name")
+        if catalog_name_key(name) in catalog_name_keys(cursor, wid, table, exclude_id):
+            raise HTTPException(409, f"Tên {label} đã tồn tại trong workspace này.")
 
     @api.get(path, name=f"list_{table}", tags=[table])
     def list_records(wid: int = Workspace):
@@ -32,6 +48,7 @@ def register_catalog(path, table, model, create_model=None):
     @api.post(path, name=f"create_{table}", tags=[table], status_code=201)
     def create_record(payload: create_model, wid: int = Workspace):
         with session() as cursor:
+            check_name(cursor, wid, payload)
             cursor.execute(
                 f"INSERT INTO {table} (workspace_id, {selection}) VALUES ({placeholders})",
                 (wid, *(getattr(payload, column) for column in columns)),
@@ -43,6 +60,10 @@ def register_catalog(path, table, model, create_model=None):
         if record_id != getattr(payload, id_column):
             raise HTTPException(422, "Không thể đổi mã của bản ghi.")
         with session() as cursor:
+            check_name(cursor, wid, payload, record_id)
+            if table == "warehouse":
+                warehouse = required(next(iter(warehouse_capacity(cursor, wid, record_id)), None))
+                check_capacity(warehouse, warehouse["stock"], payload.capacity)
             cursor.execute(f"SELECT {id_column} FROM {table} WHERE workspace_id = %s AND {id_column} = %s FOR UPDATE", (wid, record_id))
             required(cursor.fetchone())
             cursor.execute(
@@ -121,6 +142,33 @@ def product_bom(product_id: Identifier, wid: int = Workspace):
     """, (wid, product_id, wid, wid))
 
 
+@api.post("/products/{product_id}/bom", tags=["product"], status_code=201)
+def add_bom_component(product_id: Identifier, payload: BomComponent, wid: int = Workspace):
+    with session() as cursor:
+        cursor.execute("SELECT workspace_id FROM workspace WHERE workspace_id = %s FOR UPDATE", (wid,))
+        required(cursor.fetchone())
+        cursor.execute("SELECT product_id FROM product WHERE workspace_id = %s AND product_id = %s", (wid, product_id))
+        parent = required(cursor.fetchone())["product_id"]
+        cursor.execute(
+            "SELECT product_id FROM product WHERE workspace_id = %s AND product_id = %s",
+            (wid, payload.child_component_id),
+        )
+        child = required(cursor.fetchone())["product_id"]
+        if parent == child:
+            raise HTTPException(422, "Không thể chọn chính sản phẩm này làm linh kiện.")
+        cursor.execute("""
+            SELECT 1 FROM product_structure
+            WHERE workspace_id = %s AND parent_product_id = %s AND child_component_id = %s
+        """, (wid, parent, child))
+        if cursor.fetchone():
+            raise HTTPException(409, "Linh kiện này đã có trong BOM trực tiếp.")
+        cursor.execute("""
+            INSERT INTO product_structure (workspace_id, parent_product_id, child_component_id, quantity_required)
+            VALUES (%s, %s, %s, %s)
+        """, (wid, parent, child, payload.quantity_required))
+    return {"parent_product_id": parent, "child_component_id": child, "quantity_required": payload.quantity_required}
+
+
 @api.get("/inventory", tags=["inventory"])
 def inventory(warehouse_id: Identifier | None = None, wid: int = Workspace):
     return rows("""
@@ -135,6 +183,16 @@ def inventory(warehouse_id: Identifier | None = None, wid: int = Workspace):
 @api.put("/inventory/{warehouse_id}/{product_id}", tags=["inventory"])
 def set_stock(warehouse_id: Identifier, product_id: Identifier, payload: Stock, wid: int = Workspace):
     with session() as cursor:
+        lock_workspace(cursor, wid)
+        warehouse = required(next(iter(warehouse_capacity(cursor, wid, warehouse_id)), None))
+        cursor.execute("""
+            SELECT quantity_on_hand FROM inventory
+            WHERE workspace_id = %s AND warehouse_id = %s AND product_id = %s
+        """, (wid, warehouse_id, product_id))
+        previous = cursor.fetchone()
+        old_quantity = previous["quantity_on_hand"] if previous else 0
+        if payload.quantity_on_hand > old_quantity:
+            check_capacity(warehouse, warehouse["stock"] - old_quantity + payload.quantity_on_hand)
         cursor.execute("""
             INSERT INTO inventory (workspace_id, warehouse_id, product_id, quantity_on_hand)
             VALUES (%s, %s, %s, %s)
@@ -159,15 +217,6 @@ def alert_rows(wid, limit=None, status=None):
 @api.get("/alerts", tags=["alerts"])
 def alerts(wid: int = Workspace):
     return alert_rows(wid)
-
-
-@api.patch("/alerts/{alert_id}/resolve", tags=["alerts"])
-def resolve_alert(alert_id: Identifier, wid: int = Workspace):
-    with session() as cursor:
-        cursor.execute("SELECT alert_id FROM restock_alert WHERE workspace_id = %s AND alert_id = %s FOR UPDATE", (wid, alert_id))
-        required(cursor.fetchone())
-        cursor.execute("UPDATE restock_alert SET status = 'Resolved' WHERE workspace_id = %s AND alert_id = %s", (wid, alert_id))
-    return {"status": "Resolved"}
 
 
 @api.get("/orders", tags=["orders"])
@@ -252,7 +301,22 @@ def register_workflow(path, table, id_column, status_model, line_model):
     @api.patch(path + "/{record_id}/status", name=f"set_{table}_status", tags=[table])
     def set_status(record_id: Identifier, payload: status_model, wid: int = Workspace):
         with session() as cursor:
+            completing_shipment = table == "shipment" and payload.status == "Completed"
+            if completing_shipment:
+                lock_workspace(cursor, wid)
             locked_parent(cursor, wid, record_id)
+            if completing_shipment:
+                cursor.execute("""
+                    SELECT sh.dest_warehouse_id, COALESCE(SUM(sd.shipped_quantity), 0) AS incoming
+                    FROM shipment sh LEFT JOIN shipment_detail sd
+                      ON sd.workspace_id = sh.workspace_id AND sd.shipment_id = sh.shipment_id
+                    WHERE sh.workspace_id = %s AND sh.shipment_id = %s AND sh.status = 'In-Transit'
+                    GROUP BY sh.dest_warehouse_id
+                """, (wid, record_id))
+                incoming = cursor.fetchone()
+                if incoming and incoming["incoming"]:
+                    warehouse = required(next(iter(warehouse_capacity(cursor, wid, incoming["dest_warehouse_id"])), None))
+                    check_capacity(warehouse, warehouse["stock"] + incoming["incoming"])
             cursor.execute(f"UPDATE {table} SET status = %s WHERE workspace_id = %s AND {id_column} = %s", (payload.status, wid, record_id))
         return payload
 
