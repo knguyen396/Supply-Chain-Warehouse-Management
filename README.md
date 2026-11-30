@@ -7,6 +7,21 @@
 
 Hệ thống quản lý tồn kho nhiều kho, đơn nhập từ nhà cung cấp, chuyển hàng giữa các kho, cấu trúc sản phẩm nhiều cấp (BOM) và cảnh báo nhập hàng. FastAPI phục vụ giao diện HTML/CSS/JavaScript và REST API trên cùng địa chỉ. MySQL lưu dữ liệu, kiểm tra ràng buộc và chạy trigger cho các nghiệp vụ như đồng bộ tổng tiền đơn nhập và cập nhật tồn kho khi hoàn tất chuyển hàng.
 
+Mỗi workspace có dữ liệu và thành viên riêng. Người dùng đăng ký workspace mới sẽ trở thành Admin của workspace đó. Các tính năng thêm linh kiện BOM, kiểm tra sức chứa và tên trùng, và cảnh báo chỉ tự đóng được phát triển trên nhánh [`workspace-bom-capacity-validation`](https://github.com/knguyen396/Supply-Chain-Warehouse-Management/tree/workspace-bom-capacity-validation). Khi triển khai, chọn nhánh đã chứa các thay đổi này nếu cần sử dụng chúng.
+
+## Chức năng
+
+| Mục | Thao tác chính |
+| --- | --- |
+| Tổng quan | Xem số kho, sản phẩm, tổng tồn và các cảnh báo trong phạm vi quyền. |
+| Kho hàng | Tạo, sửa, tra cứu kho; xem tồn theo kho. |
+| Sản phẩm & BOM | Quản lý sản phẩm, xem BOM nhiều cấp và thêm quan hệ linh kiện thủ công. |
+| Tồn kho | Tra cứu và điều chỉnh số lượng của từng sản phẩm tại từng kho. |
+| Nhà cung cấp và đơn nhập | Quản lý liên hệ, đơn và các dòng chi tiết; tổng tiền tự đồng bộ. |
+| Chuyển kho | Lập chuyến, bắt đầu vận chuyển và hoàn tất để cập nhật tồn kho nguồn và đích. |
+| Cảnh báo nhập hàng | Theo dõi sản phẩm dưới ngưỡng tồn; cảnh báo tự đóng khi không còn dưới ngưỡng. |
+| Tài khoản và CSV | Quản lý vai trò trong workspace; nhập CSV kho, sản phẩm và tồn kho. |
+
 ## Thành viên
 
 | Họ và tên | Mã số sinh viên | GitHub |
@@ -14,6 +29,7 @@ Hệ thống quản lý tồn kho nhiều kho, đơn nhập từ nhà cung cấp
 | Phạm Cao Gia Khang | N24DECE076 | [giakhangcd](https://github.com/giakhangcd) |
 | Nguyễn Gia Kiệt | N24DECE079 | [knguyen396](https://github.com/knguyen396) |
 | Vũ Hoàng Khang | N24DECE077 | [hkang263](https://github.com/hkang263) |
+| Trương Tuấn Huy | N22DCDK032 | [tuanhuy060](https://github.com/tuanhuy060) |
 
 ## Mã nguồn, tài liệu và dữ liệu
 
@@ -25,6 +41,11 @@ Hệ thống quản lý tồn kho nhiều kho, đơn nhập từ nhà cung cấp
 | [`tests/`](tests/) | Kiểm thử tích hợp API với MySQL, gồm xác thực, phân quyền, đơn nhập và chuyển kho. |
 | [`docs/`](docs/) | Yêu cầu nghiệp vụ, sơ đồ EER, ánh xạ lược đồ, Data Dictionary và chứng minh chuẩn hóa. |
 | [Báo cáo Phase 1](REPORT%20PHASE%201_G3.pdf) | Báo cáo giai đoạn thiết kế ban đầu. |
+| [Báo cáo kiểm thử nhà cung cấp và đơn nhập](https://github.com/knguyen396/Supply-Chain-Warehouse-Management/blob/826973ee209b5f37fb1c65c46d523174d41629ca/Bao_cao_kiem_thu_nha_cung_cap_va_don_nhap_hang.docx) | Minh chứng kiểm thử theo chức năng. |
+
+Tài liệu Phase 1–2 trong `docs/` gồm [yêu cầu và quy tắc nghiệp vụ](docs/1.%20Introduction%20%26%20Project%20Scope), [mô hình EER và từ điển dữ liệu](docs/2.Database%20Design%20%28ISOIEC%2019505%2CIE%20Standards%29), [lược đồ quan hệ, ràng buộc và chuẩn hóa](docs/3.Logical%20Design%20%26%20Normalization). Báo cáo Word tổng hợp Phase 1–4 cần được đưa vào repository trước khi nộp; bản Word đang lưu ngoài repository nên chưa có đường dẫn tải tại đây.
+
+Dữ liệu demo nằm trong [`02_mock_data.sql`](database/02_mock_data.sql). Danh mục địa chỉ dùng [`vietnam-addresses.json`](frontend/assets/vietnam-addresses.json), còn CSV mẫu có thể tải trực tiếp từ hộp thoại nhập CSV của từng chức năng.
 
 **Bản workspace:** Mỗi doanh nghiệp đăng ký một không gian riêng, có thể có nhiều kho. Người tạo là Admin trong không gian đó. Chín file trong [`database/`](database/) là bộ SQL chính thức cho bản workspace.
 
@@ -87,7 +108,22 @@ Nhập tên đăng nhập và mật khẩu từ 8 đến 16 ký tự, có ít nh
 
 Mở [giao diện](http://127.0.0.1:8000/) hoặc [Swagger](http://127.0.0.1:8000/docs). Giữ terminal chạy trong lúc sử dụng; nhấn `Ctrl+C` để dừng FastAPI.
 
-## Triển khai trên máy chủ
+## Triển khai trên Railway
+
+1. Trong cùng một project và environment, tạo dịch vụ MySQL có lưu trữ bền vững và dịch vụ ứng dụng kết nối với GitHub. Để **Root Directory** ở gốc repo vì backend phục vụ trực tiếp các tệp trong `frontend/`.
+2. Với schema trống, chạy các script theo thứ tự ở phần **Khởi tạo database** bằng tài khoản cài đặt. Không đưa bộ SQL khởi tạo vào lệnh khởi động. Nếu đã có dữ liệu, sao lưu và kiểm tra cấu trúc schema trước khi áp dụng thay đổi.
+3. Trong **Variables** của dịch vụ ứng dụng, cấu hình `DB_HOST` bằng host riêng của dịch vụ MySQL, `DB_PORT` bằng cổng MySQL nội bộ, `DB_USER` và `DB_PASSWORD` bằng tài khoản runtime, `DB_NAME=supply_chain_g3_workspaces` và `AUTH_SECURE_COOKIE=1`. `DB_PORT` không phải `PORT` của website. Không công khai dịch vụ MySQL.
+4. Đặt **Start Command** và triển khai ứng dụng:
+
+   ```sh
+   python -m uvicorn backend.main:app --host 0.0.0.0 --port "$PORT"
+   ```
+
+5. Tạo domain HTTPS cho **dịch vụ ứng dụng**. Kiểm tra trang đăng ký, đăng nhập và một thao tác nghiệp vụ trong workspace test. Khi đổi nhánh hoặc bật tự triển khai, kiểm tra commit hiển thị trong deployment trước khi demo.
+
+Tham khảo [Railway MySQL](https://docs.railway.com/databases/mysql), [Private Networking](https://docs.railway.com/networking/private-networking), [Start Command](https://docs.railway.com/deployments/start-command) và [Public Domains](https://docs.railway.com/networking/domains/working-with-domains).
+
+## Triển khai trên máy chủ Linux
 
 1. Chuẩn bị MySQL riêng cho bản triển khai, dùng lưu trữ bền vững và chỉ cho backend truy cập qua máy cục bộ hoặc mạng riêng. Nạp các script theo thứ tự ở trên nếu schema còn trống. Không mở cổng MySQL ra Internet.
 2. Đưa mã nguồn lên máy chủ. Đặt các biến `DB_*` trong cấu hình bí mật của môi trường chạy. `127.0.0.1` chỉ phù hợp nếu MySQL chạy trên cùng máy với FastAPI; nếu MySQL ở máy khác, dùng địa chỉ mạng riêng của nó.
@@ -117,6 +153,10 @@ Trong menu **Tài khoản**, Admin có thể tạo nhân viên và gán vai trò
 
 Ứng dụng kiểm tra sức chứa theo tổng số lượng của tất cả sản phẩm trong từng kho. Cập nhật tồn, nhập CSV hoặc hoàn tất chuyển kho không được làm vượt sức chứa; cũng không thể giảm sức chứa xuống dưới tổng tồn hiện tại.
 
+Tên kho và tên nhà cung cấp không được trùng trong cùng workspace ngay cả khi mã khác. Backend bỏ khoảng trắng đầu/cuối và không phân biệt chữ hoa/thường khi so tên. Kho và nhà cung cấp ở các workspace khác vẫn có thể dùng cùng tên. Kiểm tra sức chứa và tên trùng thực hiện ở API; thao tác SQL trực tiếp không đi qua các kiểm tra này.
+
+Email, số điện thoại và địa chỉ nhà cung cấp đều bắt buộc. API kiểm tra email, số điện thoại 10–15 chữ số (có thể có dấu `+` đầu) và địa chỉ tối đa 4.000 ký tự. Mỗi dòng đơn nhập nhận số nguyên 1–10.000; sức chứa, tồn nhập trực tiếp, ngưỡng nhập lại và lượng chuyển kho có mức tối đa 100.000 theo từng trường.
+
 Trong **Kho hàng**, **Sản phẩm** và **Tồn kho**, Admin chọn **Nhập CSV**. Có thể tải mẫu hoặc ghép các cột trong file khác mẫu, xem trước và xác nhận. Chỉ hỗ trợ CSV UTF-8 tối đa 1 MB và 2.000 dòng. Nhập kho và sản phẩm trước tồn kho; không ghi `workspace_id` vào file. Nếu có dòng lỗi hoặc mã trùng, không ghi dòng nào và không ghi đè dữ liệu. Đơn giá dùng dạng số thập phân, ví dụ `250000.50`, không kèm dấu phân nhóm hoặc ký hiệu tiền tệ.
 
 1. Trên bộ dữ liệu mới, đăng nhập bằng tài khoản có quyền vận chuyển. Mở **Tồn kho**, ghi lại tồn của `P002` ở kho `W003` và `W001`.
@@ -125,6 +165,17 @@ Trong **Kho hàng**, **Sản phẩm** và **Tồn kho**, Admin chọn **Nhập C
 4. Với tài khoản có quyền mua hàng, tạo đơn nhập nháp rồi thử thêm, sửa và xóa chi tiết. Đối chiếu tổng tiền sau mỗi thao tác.
 
 API bảo vệ bằng cookie phiên. Các yêu cầu ghi, gồm đăng nhập và đăng xuất, cần header `X-G3-Request: 1`; giao diện tự thêm header này.
+
+### Quyền trong workspace
+
+| Vai trò | Quyền ghi chính |
+| --- | --- |
+| Admin | Quản lý nghiệp vụ, danh mục, tài khoản, vai trò và nhập CSV. |
+| Nhân viên kho | Điều chỉnh tồn kho. |
+| Nhân viên mua hàng | Quản lý nhà cung cấp, đơn nhập và chi tiết đơn. |
+| Nhân viên vận chuyển | Quản lý chuyến và chi tiết chuyển kho. |
+
+Các vai trò chỉ thao tác trong workspace đang được chọn. Quyền đọc có thể rộng hơn quyền ghi; kiểm tra quyền được thực thi ở backend, không chỉ ẩn nút trên giao diện. Tài khoản MySQL của backend là lớp quyền riêng, không phải tài khoản của từng nhân viên.
 
 ## Kiểm thử và làm việc nhóm
 
@@ -141,3 +192,15 @@ API bảo vệ bằng cookie phiên. Các yêu cầu ghi, gồm đăng nhập v�
   Chạy lại được mà không cần reset giữa các lần. Workspace và tài khoản thử vẫn còn trong MySQL sau khi chạy, nên chỉ dùng database test có thể tạo lại. Không kết nối app test tới Railway hoặc dữ liệu cần giữ. Nếu không bật biến cho phép ghi, bộ test sẽ được bỏ qua.
 - **Workspace và CSV:** Đặt `G3_WORKSPACE_TEST_URL` trỏ tới app kiểm thử rồi chạy `python -m unittest discover -s tests -p test_workspaces.py`. Để chạy thêm kiểm tra khóa ngoại và BOM trực tiếp, đặt `G3_WORKSPACE_TEST_SQL=1` và trỏ `DB_*` tới đúng schema kiểm thử mà app đang dùng. Có thể chạy test trình duyệt `node tests/workspace_browser.mjs` với `G3_WORKSPACE_TEST_URL` và `G3_TEST_CHROME_URL` trỏ tới Chrome test có bật remote debugging trong profile riêng.
 - **Git:** Mỗi thành viên dùng MySQL local của mình, sửa trên nhánh riêng và mở Pull Request để thành viên khác kiểm tra trước khi merge vào `main`.
+
+Lượt xác minh local cho bản Workspace đã ghi nhận **27/27 kiểm tra SQL** và **17/17 bài kiểm thử API** đạt. Đây là kết quả trên môi trường kiểm thử riêng, không phải xác nhận cho Railway hoặc cho mọi commit về sau.
+
+## Xử lý lỗi thường gặp
+
+| Hiện tượng | Kiểm tra |
+| --- | --- |
+| Không kết nối được MySQL | Kiểm tra server đã chạy, `DB_HOST` và `DB_PORT` đúng. Cổng từ tunnel chỉ dùng khi kết nối qua tunnel. |
+| `Access denied` | Kiểm tra tài khoản và mật khẩu MySQL trong `.env` hoặc Variables; không dùng mật khẩu đăng nhập web. |
+| `Unknown database`, thiếu bảng hoặc view | Kiểm tra `DB_NAME` và thứ tự khởi tạo; không chạy lại toàn bộ script nếu schema đã có dữ liệu. |
+| Đăng nhập được nhưng không thấy dữ liệu demo | Kiểm tra workspace đang chọn và tài khoản có membership trong **Demo G3**. |
+| Giao diện Railway không có tính năng mới | Kiểm tra nhánh và commit của deployment; nếu đúng commit, tải lại trang bỏ qua cache. |
