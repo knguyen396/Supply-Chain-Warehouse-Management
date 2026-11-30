@@ -36,22 +36,9 @@ CREATE TABLE supplier (
     workspace_id BIGINT UNSIGNED NOT NULL,
     supplier_id VARCHAR(10) NOT NULL,
     supplier_name VARCHAR(100) NOT NULL,
-    contact_email VARCHAR(100) NOT NULL,
-    phone_number VARCHAR(11) NOT NULL,
-    address VARCHAR(100) NOT NULL,
-    CONSTRAINT chk_supplier_email CHECK (
-        contact_email NOT REGEXP '[[:space:]]'
-        AND contact_email REGEXP '^[^@]+@[^@]+[.][^@]+$'
-    ),
-    CONSTRAINT chk_supplier_address CHECK (
-        CHAR_LENGTH(TRIM(address)) > 0
-        AND address REGEXP '[[:alnum:]]'
-        AND address NOT REGEXP '[^[:alnum:] ,./#-]'
-    ),
-    CONSTRAINT chk_supplier_phone_number CHECK (phone_number REGEXP '^[0-9]{11}$'),
-    CONSTRAINT uq_supplier_phone_number UNIQUE (workspace_id, phone_number),
-    CONSTRAINT chk_supplier_name_nonblank CHECK (CHAR_LENGTH(TRIM(supplier_name)) > 0 AND supplier_name = TRIM(supplier_name)),
-    CONSTRAINT uq_supplier_name UNIQUE (workspace_id, supplier_name),
+    contact_email VARCHAR(100),
+    phone_number VARCHAR(20),
+    address TEXT,
     PRIMARY KEY (workspace_id, supplier_id),
     FOREIGN KEY (workspace_id) REFERENCES workspace (workspace_id)
 ) ENGINE = InnoDB;
@@ -134,7 +121,7 @@ CREATE TABLE supplier_order_detail (
         REFERENCES supplier_order (workspace_id, order_id),
     CONSTRAINT fk_order_detail_product FOREIGN KEY (workspace_id, product_id)
         REFERENCES product (workspace_id, product_id),
-    CONSTRAINT chk_order_detail_quantity CHECK (order_quantity BETWEEN 1 AND 10000),
+    CONSTRAINT chk_order_detail_quantity CHECK (order_quantity > 0),
     CONSTRAINT chk_order_detail_price CHECK (unit_price >= 0),
     PRIMARY KEY (workspace_id, order_id, product_id),
     FOREIGN KEY (workspace_id) REFERENCES workspace (workspace_id)

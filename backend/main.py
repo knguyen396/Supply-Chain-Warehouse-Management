@@ -35,43 +35,12 @@ def home():
 async def validation_error(request: Request, exc: RequestValidationError):
     error = exc.errors()[0]
     field = ".".join(str(part) for part in error["loc"][1:])
-    order_line_request = request.url.path.startswith("/api/orders/") and "/lines/" in request.url.path
-    if order_line_request:
-        error_type = error["type"]
-        if field == "order_quantity" and error_type in {"greater_than_equal", "less_than_equal"}:
-            return JSONResponse(
-                {"detail": "order_quantity: Allowed range is 1 to 10,000."}, status_code=422
-            )
-        if field == "unit_price" and error_type in {
-            "less_than_equal",
-            "decimal_max_digits",
-            "decimal_whole_digits",
-        }:
-            return JSONResponse(
-                {"detail": "unit_price: Maximum allowed unit price is 99,999,999.99."},
-                status_code=422,
-            )
-        if field == "unit_price" and error_type == "decimal_max_places":
-            return JSONResponse(
-                {"detail": "unit_price: Use no more than 2 decimal places; maximum is 99,999,999.99."},
-                status_code=422,
-            )
     return JSONResponse({"detail": f"{field}: {error['msg']}"}, status_code=422)
 
 
 @app.exception_handler(MySQLError)
 async def database_error(request: Request, exc: MySQLError):
     code = exc.args[0] if exc.args else None
-    order_line_request = request.url.path.startswith("/api/orders/") and "/lines/" in request.url.path
-    if order_line_request and code == 1264:
-        return JSONResponse(
-            {"detail": "Order total exceeds the maximum allowed value of 9,999,999,999.99."},
-            status_code=422,
-        )
-    if order_line_request and code == 3819:
-        return JSONResponse(
-            {"detail": "order_quantity: Allowed range is 1 to 10,000."}, status_code=422
-        )
     if code == 1644:
         detail = BUSINESS_MESSAGES.get(exc.args[1] if len(exc.args) > 1 else None,
                                        "Thao tác vi phạm quy tắc nghiệp vụ.")

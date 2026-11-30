@@ -24,7 +24,7 @@ const headings = {
   products: ["Sản phẩm & BOM", "Quản lý sản phẩm, ngưỡng nhập và cấu trúc linh kiện."],
   inventory: ["Tồn kho", "Tra cứu và điều chỉnh số lượng theo kho và sản phẩm."],
   suppliers: ["Nhà cung cấp", "Quản lý thông tin liên hệ và xem các đơn nhập liên quan."],
-  orders: ["Đơn nhập hàng", "Tạo đơn nhập hàng, thêm sản phẩm và theo dõi tổng tiền."],
+  orders: ["Đơn nhập hàng", "Tạo đơn nháp, thêm sản phẩm và theo dõi tổng tiền."],
   shipments: ["Chuyển kho", "Tạo chuyến và theo dõi hàng đi giữa các kho."],
   alerts: ["Cảnh báo nhập hàng", "Kiểm tra các mặt hàng dưới ngưỡng nhập và xử lý cảnh báo."],
   users: ["Tài khoản", "Tạo tài khoản và gán vai trò cho từng người dùng."]
@@ -189,16 +189,7 @@ function makeForm(fields, onSubmit, label = "Lưu") {
     });
     if (field.pattern) input.pattern = field.pattern;
     if (field.min !== undefined) input.min = field.min;
-    if (field.max !== undefined) input.max = field.max;
     if (field.step) input.step = field.step;
-    if (field.digitsOnly) {
-      input.inputMode = "numeric";
-      input.autocomplete = "tel-national";
-      input.addEventListener("input", () => {
-        const digits = input.value.replace(/[^0-9]/g, "").slice(0, field.maxLength);
-        if (input.value !== digits) input.value = digits;
-      });
-    }
     return [field, input];
   });
   const errorBox = element("p", "form-error");
@@ -220,45 +211,12 @@ function makeForm(fields, onSubmit, label = "Lưu") {
     catch (error) { errorBox.textContent = error.message; }
     finally { submit.disabled = false; }
   });
-  for (const [field, input] of inputs) {
-    if (!field.digitsOnly && !field.uniqueNameValues && !field.uniquePhoneValues && !field.emailAddress && !field.addressLine) continue;
-    const message = element("small", "field-error");
-    message.setAttribute("aria-live", "polite");
-    const refreshError = () => {
-      let error = "";
-      if (field.addressLine && (!input.value.trim() || !/[\p{L}\p{N}]/u.test(input.value) || !/^[\p{L}\p{N} ,.\/#-]+$/u.test(input.value))) {
-        error = "Use letters, numbers, spaces, and , . / - # only; enter the address on one line.";
-      } else if (field.emailAddress && (!input.value || /\s/.test(input.value) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value))) {
-        error = "Enter a valid email address without spaces.";
-      } else if (field.digitsOnly && !/^[0-9]{11}$/.test(input.value)) {
-        error = "Invalid format. Enter exactly 11 digits, e.g. 09123456789.";
-      } else if (field.uniqueNameValues && input.value && !input.value.trim()) {
-        error = "Supplier name cannot be blank.";
-      } else if (field.uniqueNameValues && field.uniqueNameValues.some((value) =>
-        value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("vi") ===
-        input.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("vi"))) {
-        error = "A supplier with this name already exists.";
-      } else if (field.uniquePhoneValues && field.uniquePhoneValues.includes(input.value)) {
-        error = "This phone number is already used by another supplier.";
-      }
-      input.setCustomValidity(error);
-      message.textContent = error;
-      message.hidden = !error;
-    };
-    input.addEventListener("input", refreshError);
-    input.addEventListener("blur", refreshError);
-    input.parentElement.append(message);
-    refreshError();
-  }
   return form;
 }
 
 const id = (name, label) => ({ name, label, maxLength: 10, pattern: "[A-Za-z0-9_\\-]+" });
 const textField = (name, label, maxLength = 100, optional = false) => ({ name, label, maxLength, optional });
-const qty = (name, label, min = 0, max) => ({
-  name, label, type: "number", min, step: "1",
-  ...(max === undefined ? {} : { max })
-});
+const qty = (name, label, min = 0) => ({ name, label, type: "number", min, step: "1" });
 const price = (label) => ({ name: "unit_price", label, type: "number", min: 0, step: "0.01" });
 const optionsFor = (records, idKey, nameKey) => records.map((record) => [record[idKey], record[idKey] + " · " + record[nameKey]]);
 const statusOptions = (values) => values.map((value) => [value, statusLabels[value]]);
@@ -345,9 +303,8 @@ const catalogs = {
   },
   suppliers: {
     label: "nhà cung cấp", fields: [id("supplier_id", "Mã nhà cung cấp"), textField("supplier_name", "Tên nhà cung cấp"),
-      { ...textField("contact_email", "Email", 100), type: "email", emailAddress: true },
-      { ...textField("phone_number", "Điện thoại", 11), type: "tel", digitsOnly: true },
-      { ...textField("address", "Địa chỉ", 100), addressLine: true }],
+      { ...textField("contact_email", "Email", 100, true), type: "email" },
+      textField("phone_number", "Điện thoại", 20, true), textField("address", "Địa chỉ", 4000, true)],
     columns: [column("Mã", "supplier_id"), column("Nhà cung cấp", "supplier_name"), column("Email", "contact_email"),
       column("Điện thoại", "phone_number"), column("Địa chỉ", "address")],
     extra: (row) => button("Xem đơn nhập", () => { location.hash = "orders/" + encodeURIComponent(row.supplier_id); })
@@ -362,14 +319,7 @@ async function catalog(key) {
     if (key === "warehouses") return warehouseForm(row);
     const editing = Boolean(row);
     formModal((editing ? "Sửa " : "Thêm ") + config.label, config.fields.map((field) => ({
-      ...field,
-      ...(key === "suppliers" && field.name === "supplier_name"
-        ? { uniqueNameValues: data.filter((item) => item.supplier_id !== row?.supplier_id).map((item) => item.supplier_name) }
-        : {}),
-      ...(key === "suppliers" && field.name === "phone_number"
-        ? { uniquePhoneValues: data.filter((item) => item.supplier_id !== row?.supplier_id).map((item) => item.phone_number) }
-        : {}),
-      value: row?.[field.name] ?? (field.name === "min_reorder_level" ? 0 : ""), readOnly: editing && field.name === keyField
+      ...field, value: row?.[field.name] ?? (field.name === "min_reorder_level" ? 0 : ""), readOnly: editing && field.name === keyField
     })), (payload) => api(editing ? key + "/" + encodeURIComponent(row[keyField]) : key, editing ? "PUT" : "POST", payload));
   }
   const columns = [...config.columns, ["Thao tác", (row) => actionCell(
@@ -493,12 +443,12 @@ async function workflow(key, initial) {
         { name: "estimated_arrival", label: "Ngày đến dự kiến", type: "datetime-local", value: now }]
       : [id(keyField, "Mã đơn"), { name: "supplier_id", label: "Nhà cung cấp", options: lookupOptions, value: initial },
         { name: "order_date", label: "Ngày đặt", type: "date", value: now.slice(0, 10) }];
-    openModal(shipping ? "Tạo chuyến nháp" : "Tạo đơn nhập hàng",makeForm(fields, async (payload) => {
+    openModal(shipping ? "Tạo chuyến nháp" : "Tạo đơn nháp", makeForm(fields, async (payload) => {
       const created = await api(key, "POST", payload);
-      notify(shipping ? "Đã tạo chuyến nháp." : "Đã tạo đơn nhập hàng.");
+      notify("Đã tạo bản nháp.");
       await render();
       await detail(key, created[keyField]);
-    }, shipping ? "Tạo chuyến nháp" : "Tạo đơn nhập hàng"));
+    }, "Tạo bản nháp"));
   }
   return { body: filtered(data, [...columns, column("Trạng thái", "status", pill),
     ["Thao tác", (row) => button("Xem chi tiết", () => detail(key, row[keyField]))]
@@ -522,21 +472,8 @@ async function detail(key, recordId) {
   function lineForm(line) {
     const field = line ? { ...id("product_id", "Mã sản phẩm"), readOnly: true, value: line.product_id }
       : { name: "product_id", label: "Sản phẩm", options: optionsFor(products, "product_id", "product_name") };
-    const quantityLabel = shipping ? "Số lượng" : "Số lượng (1–10,000)";
-    const fields = [
-      field,
-      {
-        ...qty(quantityKey, quantityLabel, 1, shipping ? undefined : 10000),
-        value: line?.[quantityKey] ?? 1
-      }
-    ];
-    if (!shipping) {
-      fields.push({
-        ...price("Đơn giá (0–99,999,999.99)"),
-        max: 99999999.99,
-        value: line?.unit_price ?? ""
-      });
-    }
+    const fields = [field, { ...qty(quantityKey, "Số lượng", 1), value: line?.[quantityKey] ?? 1 }];
+    if (!shipping) fields.push({ ...price("Đơn giá"), value: line?.unit_price ?? "" });
     const form = makeForm(fields, async ({ product_id, ...payload }) => {
       await api(base + "/lines/" + encodeURIComponent(product_id), "PUT", payload);
       notify("Đã lưu dòng sản phẩm.");
