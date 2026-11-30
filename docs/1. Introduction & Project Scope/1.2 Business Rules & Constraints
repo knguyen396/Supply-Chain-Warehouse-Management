@@ -7,6 +7,7 @@ The following business rules and constraints define how the database operates:
 -BR-101: A warehouse identifier (warehouse_id) must be unique within its workspace. Each warehouse must have a defined storage capacity greater than zero (capacity > 0).
 -BR-102: A product can be stored in zero or multiple warehouses. The quantity_on_hand in any warehouse cannot be negative (quantity_on_hand >= 0). 
 -BR-103 (Restock Constraint): On inventory creation or update, or when a product's min_reorder_level changes, the system shall create a Pending restock alert for an inventory record below its threshold if no Pending alert already exists for that record in the same workspace.
+-BR-104 (Application Input Limits): Warehouse capacity accepts 1–100,000. Stock counts entered directly and product reorder thresholds accept 0–100,000. The limits are inclusive and apply to application input, including CSV import; they do not cap stock calculated by a shipment trigger.
 
 2.Bill of Materials (BOM) & Recursive Assembly Rules:
 -BR-201 (Recursive Structure): A product can be composed of multiple child components, and a child component can belong to multiple parent products. A product may simultaneously act as both a parent product and a child component at different levels of the product structure.
@@ -16,9 +17,11 @@ The following business rules and constraints define how the database operates:
 3.Supplier Order & Purchasing Rules:
 -BR-301: A supplier order must be associated with exactly one valid registered supplier. 
 -BR-302 (Supplier Order Line Items): A Pending supplier order may have zero or more line items. A supplier order must have at least one line item before it can transition to Completed. Each line item must have an order_quantity greater than zero.
+  The application accepts only integers from 1 to 10,000 per order line; MySQL requires a positive quantity but does not enforce the application maximum.
 -BR-303: The unit_price in SupplierOrderDetail represents the actual purchase price of the product for that specific supplier order and may differ from the unit_price recorded in Product.
 -BR-304 (Order Total Consistency): The total_amount of a supplier order shall equal the sum of order_quantity multiplied by unit_price across all associated SupplierOrderDetail records. The system shall maintain consistency when order details are inserted, updated, or deleted. If a supplier order has no line items, its total_amount shall be zero.
 -BR-305 (Supplier Order Status): A new supplier order starts as Pending. A Pending order may transition to Completed or Canceled; neither of these terminal states can transition to another status.
+-BR-306 (Supplier Contact Details): Email, phone number, and address are required. MySQL rejects NULL, empty strings, and strings containing only spaces. The backend additionally checks basic email syntax and accepts phone numbers of 10–15 digits with an optional leading plus, after trimming the input and removing spaces and hyphens. Contact fields are not required to be unique.
 
 4.Shipment & Logistics Rules:
 -BR-401: A shipment must specify a valid source warehouse (source_warehouse_id) and destination warehouse (dest_warehouse_id). 
@@ -26,6 +29,7 @@ The following business rules and constraints define how the database operates:
 -BR-403: Estimated arrival time (estimated_arrival) must be greater than or equal to the dispatch time (dispatch_date).
 -BR-404 (Inventory Transfer): When a shipment is completed, the system shall decrease the quantity_on_hand of each shipped product in the source warehouse by the shipped quantity and increase the quantity_on_hand of the same product in the destination warehouse by the shipped quantity.
 -BR-405 (Shipment Quantity Constraint): A shipment cannot be completed if the source warehouse does not have sufficient quantity_on_hand for the shipped product.
+  The application accepts a shipped_quantity of 1–100,000 per shipment line; MySQL requires a positive quantity but does not enforce the application maximum.
 -BR-406: A new shipment starts as Pending. It can transition from Pending to In-Transit or Canceled, or from In-Transit to Completed. A Pending shipment may have zero or more line items. A shipment must have at least one line item before it can transition to In-Transit and must retain at least one line item while In-Transit or Completed.
 -BR-407 (Restock Alert Status): A restock alert is created as Pending. It can be marked Resolved by an authorized user. The system also resolves Pending alerts when a stock or reorder-threshold update leaves inventory at or above the threshold.
 
@@ -37,3 +41,4 @@ The following business rules and constraints define how the database operates:
 -BR-504: Users can select only a workspace of which they are a member. Access to its data and operations is determined by the membership role in the active workspace.
 -BR-505: Related business records must belong to the same workspace. For example, a shipment and both its source and destination warehouses must share the same workspace.
 -BR-506: An existing business record cannot be reassigned to a different workspace.
+-BR-507 (New Account Passwords): A new password must be 8–16 characters long, contain an uppercase ASCII letter, a digit, and an ASCII punctuation character. Web forms also require matching password confirmation. These rules apply to account creation, not sign-in with an existing password.

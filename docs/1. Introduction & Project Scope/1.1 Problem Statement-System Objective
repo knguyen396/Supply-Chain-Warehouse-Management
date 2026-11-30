@@ -30,7 +30,8 @@ B. System Capabilities (SC)
 -SC-03 (Recursive BOM Traversal): The system shall support recursive relationships allowing arbitrary depths of component-subcomponent relationships. 
 -SC-04 (Current Status Tracking) — The system shall store the current status of each supplier order and shipment. Allowed status values and transitions are defined by BR-305 and BR-406.
 -SC-05 (Workspace Membership and Roles): The system shall assign the workspace creator the administrator role in the new workspace and authorize operations based on the membership role in the active workspace.
--SC-06 (CSV Import): Authorized users shall be able to map CSV columns, preview validation results, and confirm bulk imports for warehouses, products, or inventory in the active workspace.
+-SC-06 (CSV Import): Workspace administrators can map CSV columns, preview validation results, and confirm bulk imports for warehouses, products, or inventory in the active workspace. Each UTF-8 file is limited to 1 MB and 2,000 data rows. Warehouses and products must exist before their inventory rows can be imported. If a file has invalid or duplicate rows, the import does not write any rows or overwrite existing records.
+-SC-07 (Account Administration): Workspace administrators can create new accounts in the active workspace and assign or change membership roles. Self-registration creates a new workspace, not a membership in an existing workspace. Adding an existing account to another workspace from the interface is not currently supported.
 
 C. Non-Functional Requirements (NFR)
 
