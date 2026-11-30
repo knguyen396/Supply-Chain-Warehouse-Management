@@ -18,6 +18,11 @@ class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+class BomComponent(Payload):
+    child_component_id: Identifier
+    quantity_required: Annotated[int, Field(strict=True, ge=1, le=MAX_INPUT_QUANTITY)]
+
+
 class Warehouse(Payload):
     warehouse_id: Identifier
     warehouse_name: Name

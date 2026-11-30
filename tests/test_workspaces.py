@@ -149,6 +149,14 @@ class Workspaces(unittest.TestCase):
         self.assertEqual(self.call(a, "products")[0]["min_reorder_level"], 0)
         self.assertEqual(self.import_csv(b, "inventory", "warehouse_id,product_id,quantity_on_hand\nW001,P001,15\n", True)["error_count"], 1)
         self.assertEqual(self.import_csv(a, "inventory", "warehouse_id,product_id,quantity_on_hand\nW001,P001,55\n", True)["inserted"], 1)
+        for code in ("P002", "P003"):
+            self.call(a, "products", "POST", {"product_id": code, "product_name": code, "unit": "piece",
+                                             "min_reorder_level": 0, "unit_price": "0"}, 201)
+        overflow = "warehouse_id,product_id,quantity_on_hand\nW001,P002,30\nW001,P003,16\n"
+        for commit in (False, True):
+            result = self.import_csv(a, "inventory", overflow, commit)
+            self.assertEqual((result["valid"], result["error_count"], result["inserted"]), (1, 1, 0))
+        self.assertEqual(len(self.call(a, "inventory")), 1)
         result = self.import_csv(a, "warehouses", "warehouse_id,warehouse_name,location_address,capacity\nW002,Kho B,HN,10\nW003,Kho C,HN,-5\n", True)
         self.assertEqual((result["valid"], result["error_count"], result["inserted"]), (1, 1, 0))
         self.assertEqual(len(self.call(a, "warehouses")), 1)
@@ -160,6 +168,62 @@ class Workspaces(unittest.TestCase):
         self.call(a, "import/warehouses/inspect", "POST", b"\xff", 422)
         self.call(a, "import/warehouses/inspect", "POST", b"x" * (1024 * 1024 + 1), 413)
         self.call(a, "import/warehouses/inspect", "POST", b"some,field\n" + b"1,2\n" * 2001, 413)
+
+    def test_unique_warehouse_and_supplier_names(self):
+        a, b = client(), client()
+        self.new(a)
+        self.new(b)
+        warehouse = {"warehouse_id": "W1", "warehouse_name": "Kho Hà Nội", "location_address": "HN", "capacity": 10}
+        supplier = {"supplier_id": "S1", "supplier_name": "Nhà cung cấp A", "contact_email": "sales@example.com",
+                    "phone_number": "0901234567", "address": "12 Nguyễn Huệ"}
+        for path, payload, prefix in (("warehouses", warehouse, "warehouse"), ("suppliers", supplier, "supplier")):
+            id_field, name_field = prefix + "_id", prefix + "_name"
+            second = {**payload, id_field: payload[id_field][0] + "2", name_field: " " + payload[name_field].upper() + " "}
+            self.call(a, path, "POST", payload, 201)
+            self.call(b, path, "POST", second, 201)
+            self.call(a, path, "POST", second, 409)
+            self.call(a, path, "POST", {**second, name_field: "Tên khác"}, 201)
+            self.call(a, f"{path}/{second[id_field]}", "PUT", second, 409)
+            self.call(a, f"{path}/{payload[id_field]}", "PUT", payload)
+
+        duplicate = "warehouse_id,warehouse_name,location_address,capacity\nW3,KHO HÀ NỘI,HN,10\nW4,Kho mới,HN,10\nW5,KHO MỚI,HN,10\n"
+        for commit in (False, True):
+            result = self.import_csv(a, "warehouses", duplicate, commit)
+            self.assertEqual((result["valid"], result["error_count"], result["inserted"]), (1, 2, 0))
+        self.assertEqual(len(self.call(a, "warehouses")), 2)
+
+    def test_add_bom_components(self):
+        browser, other = client(), client()
+        self.new(browser)
+        self.new(other)
+
+        def product(actor, code):
+            self.call(actor, "products", "POST", {
+                "product_id": code, "product_name": code, "unit": "piece",
+                "min_reorder_level": 0, "unit_price": "0",
+            }, 201)
+
+        for code in ("A", "B", "C"):
+            product(browser, code)
+        product(other, "OTHER")
+
+        def add(parent, child, quantity, expected):
+            return self.call(browser, f"products/{parent}/bom", "POST", {
+                "child_component_id": child, "quantity_required": quantity,
+            }, expected)
+
+        add("A", "B", 2, 201)
+        add("B", "C", 3, 201)
+        add("A", "B", 2, 409)
+        add("C", "A", 1, 409)
+        add("A", "a", 1, 422)
+        add("A", "OTHER", 1, 404)
+        for invalid in (0, 100_001, 1.5, "2", True):
+            add("A", "C", invalid, 422)
+        result = self.call(browser, "products/A/bom")
+        self.assertEqual([(r["child_component_id"], r["depth"], int(r["total_quantity"])) for r in result],
+                         [("B", 1, 2), ("C", 2, 6)])
+        self.assertEqual(self.call(browser, "inventory"), [])
 
     def test_business_rules_do_not_cross_workspaces(self):
         a, b = client(), client()

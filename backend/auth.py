@@ -23,7 +23,7 @@ READ = {
     "logistics": {"dashboard", "warehouses", "products", "inventory", "shipments"},
 }
 WRITE = {
-    "warehouse": {"inventory", "alerts"},
+    "warehouse": {"inventory"},
     "procurement": {"suppliers", "orders"},
     "logistics": {"shipments"},
 }
@@ -118,7 +118,7 @@ def permissions(user):
     role = user["role"]
     modules = set().union(*READ.values())
     return {**user, "read": sorted(modules if role == "admin" else READ[role]),
-            "write": sorted(modules - {"dashboard"} if role == "admin" else WRITE[role])}
+            "write": sorted(modules - {"dashboard", "alerts"} if role == "admin" else WRITE[role])}
 
 
 def authorized(request: Request, user=Depends(active_user)):

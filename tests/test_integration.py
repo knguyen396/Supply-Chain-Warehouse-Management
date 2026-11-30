@@ -123,8 +123,9 @@ class WarehouseIntegration(unittest.TestCase):
         self.call("/api/inventory/W001/P002", "PUT", {"quantity_on_hand": -1}, expected=422)
         self.call("/api/inventory/W001/P002", "PUT", {"quantity_on_hand": 15})
         alert = next(a for a in self.call("/api/alerts") if a["warehouse_id"] == "W001" and a["product_id"] == "P002" and a["status"] == "Pending")
-        self.call("/api/alerts/" + alert["alert_id"] + "/resolve", "PATCH")
+        self.call("/api/alerts/" + alert["alert_id"] + "/resolve", "PATCH", expected=404)
         self.call("/api/inventory/W001/P002", "PUT", {"quantity_on_hand": 55})
+        self.assertEqual(next(a for a in self.call("/api/alerts") if a["alert_id"] == alert["alert_id"])["status"], "Resolved")
 
         warehouse = {"warehouse_id": "tw001", "warehouse_name": "Test warehouse", "location_address": "Test address", "capacity": 5}
         created = self.call("/api/warehouses", "POST", warehouse, 201)
@@ -176,6 +177,7 @@ class WarehouseIntegration(unittest.TestCase):
 
     def test_other_quantity_limits(self):
         self.call("/api/shipments", "POST", self.shipment("TSLIMIT"), 201)
+        self.call("/api/inventory/W001/P003", "PUT", {"quantity_on_hand": 0})
         cases = (
             ("PUT", "/api/warehouses/W001", "capacity",
              {"warehouse_id": "W001", "warehouse_name": "W001", "location_address": "Test address"}),
@@ -207,6 +209,24 @@ class WarehouseIntegration(unittest.TestCase):
         return {"shipment_id": code, "tracking_number": "TEST-" + code, "source_warehouse_id": "W001",
                 "dest_warehouse_id": "W002", "dispatch_date": "2026-11-26T09:00",
                 "estimated_arrival": "2026-11-26T12:00"}
+
+    def test_warehouse_capacity(self):
+        self.call("/api/inventory/W001/P002", "PUT", {"quantity_on_hand": 70})
+        self.call("/api/inventory/W001/P002", "PUT", {"quantity_on_hand": 71}, expected=409)
+        self.assertEqual(self.stock("W001", "P002"), 70)
+        warehouse = next(w for w in self.call("/api/warehouses") if w["warehouse_id"] == "W001")
+        self.call("/api/warehouses/W001", "PUT", {**warehouse, "capacity": 99}, expected=409)
+
+        self.call("/api/inventory/W002/P003", "PUT", {"quantity_on_hand": 60})
+        self.call("/api/shipments", "POST", self.shipment("CAP01"), 201)
+        base = "/api/shipments/CAP01"
+        self.call(base + "/lines/P002", "PUT", {"shipped_quantity": 1})
+        self.call(base + "/status", "PATCH", {"status": "In-Transit"})
+        response = self.call(base + "/status", "PATCH", {"status": "Completed"}, 409)
+        self.assertIn("sức chứa", response["detail"])
+        self.assertEqual(self.call(base)["item"]["status"], "In-Transit")
+        self.assertEqual(self.stock("W001", "P002"), 70)
+        self.assertEqual(self.stock("W002", "P002"), 40)
 
     def test_shipment_and_rollback(self):
         shipment = self.shipment("TS001")

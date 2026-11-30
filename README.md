@@ -111,7 +111,11 @@ Mở [giao diện](http://127.0.0.1:8000/) hoặc [Swagger](http://127.0.0.1:800
 
 Form kho dùng danh mục tỉnh/thành phố và phường/xã/đặc khu đóng gói tại `frontend/assets/vietnam-addresses.json`. Nguồn: [Địa Chỉ Việt](https://diachiviet.com/du-lieu-mo/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), bản dữ liệu theo văn bản đến 20/09/2026. Tệp chỉ giữ mã, tên và quan hệ tỉnh–đơn vị cấp xã; ứng dụng không gọi dịch vụ bên ngoài khi nhập địa chỉ.
 
-Admin quản lý danh mục kho, sản phẩm và tài khoản trong workspace của mình. Trong menu **Tài khoản**, Admin có thể tạo nhân viên và gán vai trò. Nhân viên kho chỉnh tồn và xử lý cảnh báo; nhân viên mua hàng quản lý nhà cung cấp và đơn nhập; nhân viên vận chuyển quản lý chuyến hàng. Đổi vai trò kết thúc các phiên đang dùng workspace đó.
+Admin quản lý danh mục kho, sản phẩm và tài khoản trong workspace của mình. Trong **Sản phẩm & BOM**, mở **Xem BOM → Thêm linh kiện** để chọn sản phẩm cùng workspace và nhập số lượng cho một sản phẩm cha. Quản lý BOM không làm thay đổi tồn kho.
+
+Trong menu **Tài khoản**, Admin có thể tạo nhân viên và gán vai trò. Nhân viên kho chỉnh tồn và theo dõi cảnh báo; nhân viên mua hàng quản lý nhà cung cấp và đơn nhập; nhân viên vận chuyển quản lý chuyến hàng. Cảnh báo tự đóng khi tồn đạt ngưỡng nhập lại, không có thao tác đóng thủ công. Đổi vai trò kết thúc các phiên đang dùng workspace đó.
+
+Ứng dụng kiểm tra sức chứa theo tổng số lượng của tất cả sản phẩm trong từng kho. Cập nhật tồn, nhập CSV hoặc hoàn tất chuyển kho không được làm vượt sức chứa; cũng không thể giảm sức chứa xuống dưới tổng tồn hiện tại.
 
 Trong **Kho hàng**, **Sản phẩm** và **Tồn kho**, Admin chọn **Nhập CSV**. Có thể tải mẫu hoặc ghép các cột trong file khác mẫu, xem trước và xác nhận. Chỉ hỗ trợ CSV UTF-8 tối đa 1 MB và 2.000 dòng. Nhập kho và sản phẩm trước tồn kho; không ghi `workspace_id` vào file. Nếu có dòng lỗi hoặc mã trùng, không ghi dòng nào và không ghi đè dữ liệu. Đơn giá dùng dạng số thập phân, ví dụ `250000.50`, không kèm dấu phân nhóm hoặc ký hiệu tiền tệ.
 

@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from pymysql.err import IntegrityError
 
 from .auth import admin_only
-from .database import session
+from .database import catalog_name_key, catalog_name_keys, lock_workspace, session, warehouse_capacity
 from .schemas import Identifier, Product, Stock, WarehouseCreate
 
 router = APIRouter(prefix="/api/import", tags=["CSV"], dependencies=[Depends(admin_only)])
@@ -126,14 +126,17 @@ def process_csv(kind, text, mapping, wid, commit):
     errors, parsed, seen = [], [], set()
     with session() as cursor:
         if commit:
-            cursor.execute("SELECT workspace_id FROM workspace WHERE workspace_id = %s FOR UPDATE", (wid,))
+            lock_workspace(cursor, wid)
         def existing(table_name, columns):
             cursor.execute(f"SELECT {', '.join(columns)} FROM {table_name} WHERE workspace_id = %s", (wid,))
             return {tuple(str(r[key]).casefold() for key in columns) for r in cursor.fetchall()}
 
         old = existing(table, keys)
+        warehouse_names = catalog_name_keys(cursor, wid, "warehouse") if kind == "warehouses" else set()
         warehouses = existing("warehouse", ("warehouse_id",)) if kind == "inventory" else set()
         products = existing("product", ("product_id",)) if kind == "inventory" else set()
+        limits = {r["warehouse_id"].casefold(): (r["capacity"], r["stock"])
+                  for r in warehouse_capacity(cursor, wid)} if kind == "inventory" else {}
         for line, raw in records:
             if len(raw) != len(headers):
                 errors.append({"line": line, "message": "Số cột không khớp với tiêu đề."})
@@ -155,6 +158,19 @@ def process_csv(kind, text, mapping, wid, commit):
                 errors.append({"line": line, "message": "Kho hoặc sản phẩm không tồn tại trong workspace này."})
                 continue
             seen.add(key)
+            if kind == "warehouses":
+                name_key = catalog_name_key(item.warehouse_name)
+                if name_key in warehouse_names:
+                    errors.append({"line": line, "message": "Tên kho đã tồn tại trong workspace hoặc bị lặp trong file."})
+                    continue
+                warehouse_names.add(name_key)
+            if kind == "inventory":
+                limit, stock = limits[key[0]]
+                new_stock = stock + item.quantity_on_hand
+                if item.quantity_on_hand and new_stock > limit:
+                    errors.append({"line": line, "message": f"Kho {item.warehouse_id} sẽ có {int(new_stock)} đơn vị, vượt sức chứa {limit}."})
+                    continue
+                limits[key[0]] = (limit, new_stock)
             parsed.append(item)
         if commit and not errors:
             placeholders = ", ".join(["%s"] * (len(fields) + 1))
