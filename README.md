@@ -70,7 +70,7 @@ Với database hiện có, chạy [`14_supplier_address_constraints.sql`](databa
 
 Với database hiện có, chạy [`15_supplier_phone_unique.sql`](database/15_supplier_phone_unique.sql) sau khi xác nhận không có số điện thoại supplier bị trùng.
 
-### 3. Cấu hình và tạo Admin đầu tiên
+### 3. Cấu hình và tạo workspace đầu tiên
 
 Mở `.env` và điền thông tin kết nối của máy bạn theo [`.env.example`](.env.example):
 
