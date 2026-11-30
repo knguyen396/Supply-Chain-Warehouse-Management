@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -66,6 +67,70 @@ class Workspaces(unittest.TestCase):
         self.call(team, "import/warehouses", "POST", b"a,b\n1,2", 403)
         self.assertEqual(len(self.call(b, "users")), 1)
 
+    def test_creation_password_rules_and_legacy_login(self):
+        admin = client()
+        self.new(admin)
+        name = "policy_" + uuid4().hex[:12]
+        for password in ("Abc12!x", "A1!" + "x" * 14, "abc1234!", "Abcdefg!", "Abc1234 ", "Abc1234é"):
+            with self.subTest(password=password):
+                self.call(client(), "auth/register", "POST",
+                          {"username": name, "password": password, "workspace_name": "Rejected"}, 422)
+                self.call(admin, "users", "POST",
+                          {"username": name, "password": password, "role": "warehouse"}, 422)
+        self.call(client(), "auth/register", "POST",
+                  {"username": name, "password": "Abc1234!", "workspace_name": "Minimum"}, 201)
+        staff = {"username": name + "_staff", "password": "A1!" + "x" * 13}
+        self.call(admin, "users", "POST", {**staff, "role": "warehouse"}, 201)
+        team = client()
+        self.assertEqual(self.call(team, "auth/login", "POST", staff)["role"], "warehouse")
+        self.call(team, "users", "POST", {**staff, "role": "admin"}, 403)
+        if not os.getenv("G3_WORKSPACE_TEST_SQL"):
+            return
+        from backend.auth import password_hash
+        from backend.database import session
+        old_password = "legacy-password-longer-than-16"
+        with session() as cursor:
+            cursor.execute("UPDATE app_user SET password_hash = %s WHERE username = %s",
+                           (password_hash(old_password), staff["username"]))
+        self.call(client(), "auth/login", "POST",
+                  {"username": staff["username"], "password": old_password})
+
+    def test_username_conflicts_are_global_and_atomic(self):
+        a, b = client(), client()
+        _, registration = self.new(a)
+        self.new(b)
+        staff = {"username": "conflict_" + uuid4().hex[:12], "password": "Join123!", "role": "warehouse"}
+        self.call(a, "users", "POST", staff, 201)
+        duplicate = {**staff, "username": staff["username"].upper()}
+        for actor in (a, b):
+            conflict = self.call(actor, "users", "POST", duplicate, 409)
+            self.assertEqual(conflict["detail"], "Tên đăng nhập đã được sử dụng.")
+        conflict = self.call(client(), "auth/register", "POST",
+                             {**registration, "username": duplicate["username"]}, 409)
+        self.assertEqual(conflict["detail"], "Tên đăng nhập đã được sử dụng.")
+        race_name = staff["username"] + "_race"
+        def register_race():
+            path = self.base + "/api/auth/register"
+            payload = json.dumps({"username": race_name, "password": "Join123!", "workspace_name": race_name}).encode()
+            req = Request(path, data=payload, headers={"Content-Type": "application/json", "X-G3-Request": "1"})
+            try:
+                with client().open(req, timeout=8) as response:
+                    return response.status
+            except HTTPError as exc:
+                with exc:
+                    return exc.code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            attempts = [pool.submit(register_race) for _ in range(2)]
+            outcomes = [attempt.result() for attempt in attempts]
+        self.assertCountEqual(outcomes, [201, 409])
+        if os.getenv("G3_WORKSPACE_TEST_SQL"):
+            from backend.database import session
+            with session() as cursor:
+                cursor.execute("SELECT COUNT(*) AS total FROM workspace WHERE name = %s", (race_name,))
+                self.assertEqual(cursor.fetchone()["total"], 1)
+        self.assertEqual(len(self.call(b, "users")), 1)
+
     def test_csv_mapping_atomic_and_reference_scope(self):
         a, b = client(), client()
         ua, _ = self.new(a)
@@ -105,7 +170,8 @@ class Workspaces(unittest.TestCase):
                 self.call(account, "warehouses", "POST", {"warehouse_id": wid, "warehouse_name": label + wid, "location_address": "HN", "capacity": 100}, 201)
             self.call(account, "products", "POST", {"product_id": "P001", "product_name": label, "unit": "cái", "min_reorder_level": 10, "unit_price": price}, 201)
             self.call(account, "inventory/W001/P001", "PUT", {"quantity_on_hand": quantity})
-            self.call(account, "suppliers", "POST", {"supplier_id": "S001", "supplier_name": label}, 201)
+            self.call(account, "suppliers", "POST", {"supplier_id": "S001", "supplier_name": label,
+                      "contact_email": "sales@example.com", "phone_number": "0901234567", "address": "Hà Nội"}, 201)
             self.call(account, "orders", "POST", {"order_id": "O001", "supplier_id": "S001", "order_date": "2026-11-30"}, 201)
             self.call(account, "orders/O001/lines/P001", "PUT", {"order_quantity": quantity, "unit_price": price})
             self.call(account, "shipments", "POST", {"shipment_id": "SH001", "tracking_number": "same",

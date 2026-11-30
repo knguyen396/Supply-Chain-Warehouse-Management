@@ -1,13 +1,16 @@
 from datetime import date, datetime
 from decimal import Decimal
+import re
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10, pattern=r"^[A-Za-z0-9_-]+$")]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-PositiveInt = Annotated[int, Field(gt=0, le=2147483647)]
-NonnegativeInt = Annotated[int, Field(ge=0, le=2147483647)]
+MAX_INPUT_QUANTITY = 100_000
+PositiveInt = Annotated[int, Field(gt=0, le=MAX_INPUT_QUANTITY)]
+OrderQuantity = Annotated[int, Field(strict=True, ge=1, le=10_000)]
+NonnegativeInt = Annotated[int, Field(ge=0, le=MAX_INPUT_QUANTITY)]
 Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
 
 
@@ -40,9 +43,26 @@ class Product(Payload):
 class Supplier(Payload):
     supplier_id: Identifier
     supplier_name: Name
-    contact_email: str | None = Field(default=None, max_length=100)
-    phone_number: str | None = Field(default=None, max_length=20)
-    address: str | None = Field(default=None, max_length=4000)
+    contact_email: str = Field(min_length=1, max_length=100)
+    phone_number: str = Field(min_length=1, max_length=16)
+    address: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("contact_email")
+    @classmethod
+    def check_email(cls, value: str) -> str:
+        if not re.fullmatch(r"[^\s@]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}", value):
+            raise ValueError("Email không đúng định dạng.")
+        return value
+
+    @field_validator("phone_number", mode="before")
+    @classmethod
+    def check_phone(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            return value
+        normalized = value.strip().replace(" ", "").replace("-", "")
+        if not re.fullmatch(r"\+?[0-9]{10,15}", normalized):
+            raise ValueError("Số điện thoại phải có 10–15 chữ số; dấu + chỉ được đặt ở đầu.")
+        return normalized
 
 
 class Stock(Payload):
@@ -75,7 +95,7 @@ class Shipment(Payload):
 
 
 class OrderLine(Payload):
-    order_quantity: PositiveInt
+    order_quantity: OrderQuantity
     unit_price: Price
 
 

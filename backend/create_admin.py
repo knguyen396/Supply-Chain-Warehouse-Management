@@ -13,7 +13,7 @@ def main():
     parser.add_argument("--workspace-id", required=True, type=int)
     args = parser.parse_args()
     username = input("Tên đăng nhập admin: ").strip()
-    password = getpass("Mật khẩu (ít nhất 12 ký tự): ")
+    password = getpass("Mật khẩu (8–16 ký tự, có chữ hoa, số và ký tự đặc biệt): ")
     if password != getpass("Nhập lại mật khẩu: "):
         raise SystemExit("Hai mật khẩu chưa khớp.")
     try:

@@ -189,6 +189,15 @@ function makeForm(fields, onSubmit, label = "Lưu") {
     });
     if (field.pattern) input.pattern = field.pattern;
     if (field.min !== undefined) input.min = field.min;
+    if (field.max !== undefined) {
+      input.max = field.max;
+      const checkMaximum = () => {
+        input.setCustomValidity(input.validity.rangeOverflow
+          ? `${field.label} không được vượt quá ${field.max.toLocaleString("vi-VN")}.` : "");
+      };
+      input.addEventListener("input", checkMaximum);
+      checkMaximum();
+    }
     if (field.step) input.step = field.step;
     return [field, input];
   });
@@ -216,10 +225,66 @@ function makeForm(fields, onSubmit, label = "Lưu") {
 
 const id = (name, label) => ({ name, label, maxLength: 10, pattern: "[A-Za-z0-9_\\-]+" });
 const textField = (name, label, maxLength = 100, optional = false) => ({ name, label, maxLength, optional });
-const qty = (name, label, min = 0) => ({ name, label, type: "number", min, step: "1" });
+const qty = (name, label, min = 0) => ({
+  name, label, type: "number", min, max: name === "order_quantity" ? 10_000 : 100_000, step: "1"
+});
 const price = (label) => ({ name: "unit_price", label, type: "number", min: 0, step: "0.01" });
 const optionsFor = (records, idKey, nameKey) => records.map((record) => [record[idKey], record[idKey] + " · " + record[nameKey]]);
 const statusOptions = (values) => values.map((value) => [value, statusLabels[value]]);
+
+const newPasswordFields = [
+  { name: "password", label: "Mật khẩu", type: "password", autocomplete: "new-password" },
+  { name: "password_confirmation", label: "Xác nhận mật khẩu", type: "password", autocomplete: "new-password" }
+];
+
+function passwordRules(password, confirmation) {
+  const length = [...password].length;
+  const special = [...password].some((character) => {
+    const code = character.charCodeAt(0);
+    return (code >= 33 && code <= 47) || (code >= 58 && code <= 64)
+      || (code >= 91 && code <= 96) || (code >= 123 && code <= 126);
+  });
+  return [
+    ["Từ 8 đến 16 ký tự", length >= 8 && length <= 16],
+    ["Ít nhất 1 chữ in hoa (A–Z)", /[A-Z]/.test(password)],
+    ["Ít nhất 1 chữ số (0–9)", /[0-9]/.test(password)],
+    ["Ít nhất 1 ký tự đặc biệt (ví dụ !, @, #, _)", special],
+    ["Mật khẩu xác nhận khớp", confirmation !== "" && confirmation === password]
+  ];
+}
+
+function requireNewPassword(password, confirmation) {
+  const rules = passwordRules(password, confirmation);
+  if (rules.slice(0, -1).some(([, met]) => !met)) throw new Error("Mật khẩu chưa đáp ứng đủ điều kiện.");
+  if (!rules.at(-1)[1]) throw new Error("Hai mật khẩu không khớp.");
+}
+
+function showPasswordRules(form) {
+  const { password, password_confirmation: confirmation } = form.elements;
+  const list = element("ul", "password-rules");
+  list.id = "password-requirements";
+  list.setAttribute("aria-label", "Điều kiện mật khẩu");
+  password.setAttribute("aria-describedby", list.id);
+  confirmation.setAttribute("aria-describedby", list.id);
+  const items = passwordRules("", "").map(([label]) => {
+    const mark = element("span", "password-rule-mark", "○");
+    mark.setAttribute("aria-hidden", "true");
+    const item = element("li", "", mark, label);
+    list.append(item);
+    return [item, mark, label];
+  });
+  (password.closest(".login-password") || password.closest("label")).after(list);
+  const update = () => {
+    passwordRules(password.value, confirmation.value).forEach(([, met], index) => {
+      const [item, mark, label] = items[index];
+      item.classList.toggle("met", met);
+      mark.textContent = met ? "✓" : "○";
+      item.setAttribute("aria-label", (met ? "Đạt: " : "Chưa đạt: ") + label);
+    });
+  };
+  for (const input of [password, confirmation]) input.addEventListener("input", update);
+  update();
+}
 
 function formModal(title, fields, save, configure) {
   const form = makeForm(fields, async (data) => {
@@ -530,25 +595,12 @@ async function users() {
     ])),
     action: ["Thêm tài khoản", () => formModal("Tạo tài khoản", [
       textField("username", "Tên đăng nhập", 32),
-      { name: "password", label: "Mật khẩu (ít nhất 12 ký tự)", type: "password", minLength: 12, maxLength: 128, autocomplete: "new-password" },
-      { name: "password_confirmation", label: "Xác nhận mật khẩu", type: "password", minLength: 12, maxLength: 128, autocomplete: "new-password" },
+      ...newPasswordFields,
       roleField
     ], ({ password_confirmation, ...payload }) => {
-      if (password_confirmation !== payload.password) throw new Error("Hai mật khẩu không khớp.");
+      requireNewPassword(payload.password, password_confirmation);
       return api("users", "POST", payload);
-    }, (form) => {
-      const { password, password_confirmation: confirmation } = form.elements;
-      const feedback = element("small", "form-error");
-      feedback.setAttribute("aria-live", "polite");
-      confirmation.after(feedback);
-      const validate = () => {
-        const message = confirmation.value && confirmation.value !== password.value ? "Hai mật khẩu không khớp." : "";
-        confirmation.setCustomValidity(message);
-        feedback.textContent = message;
-      };
-      password.addEventListener("input", validate);
-      confirmation.addEventListener("input", validate);
-    })]
+    }, showPasswordRules)]
   };
 }
 
@@ -643,6 +695,7 @@ function openWorkspace(user) {
   if (modal.open) modal.close();
   account = user;
   find("#login-screen").hidden = true;
+  find("#login-form").replaceChildren();
   find(".layout").hidden = false;
   find("#account-label").textContent = user.username + " · " + roleLabels[user.role];
   workspaceSelect.replaceChildren(...user.workspaces.map((workspace) =>
@@ -677,12 +730,11 @@ function showLogin(message = "", register = false) {
   const form = makeForm([
     ...(register ? [textField("workspace_name", "Tên không gian làm việc")] : []),
     { ...textField("username", "Tên đăng nhập", 32), autocomplete: "username" },
-    { name: "password", label: "Mật khẩu", type: "password",
-      minLength: register ? 12 : undefined, maxLength: 128, autocomplete: register ? "new-password" : "current-password" },
-    ...(register ? [{ name: "password_confirmation", label: "Xác nhận mật khẩu", type: "password",
-      minLength: 12, maxLength: 128, autocomplete: "new-password" }] : [])
+    ...(register ? newPasswordFields : [
+      { name: "password", label: "Mật khẩu", type: "password", maxLength: 128, autocomplete: "current-password" }
+    ])
   ], async ({ password_confirmation, ...payload }) => {
-    if (register && password_confirmation !== payload.password) throw new Error("Hai mật khẩu không khớp.");
+    if (register) requireNewPassword(payload.password, password_confirmation);
     openWorkspace(await api(register ? "auth/register" : "auth/login", "POST", payload));
   }, register ? "Tạo workspace" : "Đăng nhập");
   for (const input of form.querySelectorAll('input[type="password"]')) {
@@ -703,7 +755,7 @@ function showLogin(message = "", register = false) {
     });
     wrapper.append(label, reveal);
   }
-  if (register) form.elements.password.placeholder = "Ít nhất 12 ký tự";
+  if (register) showPasswordRules(form);
   find(".form-error", form).textContent = message;
   find("#login-form").replaceChildren(form);
 }
