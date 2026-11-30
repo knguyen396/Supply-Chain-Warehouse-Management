@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1725" height="880" viewBox="0 0 1725 880" role="img" font-family="Arial, sans-serif">
+<title>Conceptual model — workspace version</title>
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#e9e9e9" stroke-width="0.65"/></pattern></defs>
+<rect x="0" y="0" width="1725" height="880" fill="#fcfcfc" stroke="none"/>
+<rect x="0" y="0" width="1725" height="880" fill="url(#grid)" stroke="none"/>
+<polyline points="415,70 710,70" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="429" y="63" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="696" y="63" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="513.2,70 563,49 612.8,70 563,91" fill="#fff" stroke="#a7a7a7"/>
+<text x="563" y="74" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">has_members</text>
+<polyline points="1240,66 935,66" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="1226" y="59" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="949" y="59" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="1055,66 1085,45 1115,66 1085,87" fill="#fff" stroke="#a7a7a7"/>
+<text x="1085" y="70" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">joins</text>
+<polyline points="250,252 475,252" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="264" y="245" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="461" y="245" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="317.8,252 360,231 402.2,252 360,273" fill="#fff" stroke="#a7a7a7"/>
+<text x="360" y="256" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">source_of</text>
+<polyline points="250,297 475,297" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="264" y="290" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="461" y="290" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="298.8,297 360,276 421.2,297 360,318" fill="#fff" stroke="#a7a7a7"/>
+<text x="360" y="301" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">destination_of</text>
+<polyline points="715,266 850,266" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="729" y="259" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="836" y="259" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="743.6,266 782,245 820.4,266 782,287" fill="#fff" stroke="#a7a7a7"/>
+<text x="782" y="270" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">includes</text>
+<polyline points="1315,270 1055,270" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="1301" y="263" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="1069" y="263" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="1142,270 1188,249 1234,270 1188,291" fill="#fff" stroke="#a7a7a7"/>
+<text x="1188" y="274" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">shipped_in</text>
+<polyline points="191,322 191,395 220,395 220,530" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="201" y="336" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="230" y="516" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="190,453 220,432 250,453 220,474" fill="#fff" stroke="#a7a7a7"/>
+<text x="220" y="457" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">holds</text>
+<polyline points="1350,348 1350,414 320,414 320,530" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="1360" y="362" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="330" y="516" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="512.8,414 555,393 597.2,414 555,435" fill="#fff" stroke="#a7a7a7"/>
+<text x="555" y="418" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">stored_at</text>
+<polyline points="635,534 790,534" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="649" y="527" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="776" y="527" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="682.2,534 713,513 743.8,534 713,555" fill="#fff" stroke="#a7a7a7"/>
+<text x="713" y="538" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">places</text>
+<polyline points="1000,565 1160,565" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="1014" y="558" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="1146" y="558" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="1041.6,565 1080,544 1118.4,565 1080,586" fill="#fff" stroke="#a7a7a7"/>
+<text x="1080" y="569" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">contains</text>
+<polyline points="1405,348 1405,463 1278,463 1278,520" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="1415" y="362" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="1288" y="506" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="1289,463 1335,442 1381,463 1335,484" fill="#fff" stroke="#a7a7a7"/>
+<text x="1335" y="467" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">ordered_in</text>
+<polyline points="1545,258 1587,258 1587,635" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="1559" y="251" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="1597" y="621" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="1544.8,487 1587,466 1629.2,487 1587,508" fill="#fff" stroke="#a7a7a7"/>
+<text x="1587" y="491" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">parent_of</text>
+<polyline points="1545,313 1645,313 1645,635" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="1559" y="306" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="1655" y="621" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="1591.4,545 1645,524 1698.6,545 1645,566" fill="#fff" stroke="#a7a7a7"/>
+<text x="1645" y="549" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">component_of</text>
+<polyline points="255,645 255,756 445,756" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
+<text x="265" y="659" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
+<text x="431" y="749" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
+<polygon points="212.8,756 255,735 297.2,756 255,777" fill="#fff" stroke="#a7a7a7"/>
+<text x="255" y="760" text-anchor="middle" font-size="11" font-weight="400" fill="#171717">generates</text>
+<g id="warehouse">
+<rect x="45" y="207" width="205" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="147.5" y="223.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">Warehouse</text>
+<rect x="45" y="232" width="205" height="18" fill="#fff" stroke="none"/>
+<text x="52" y="245" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="45" y="250" width="205" height="18" fill="#fff" stroke="none"/>
+<text x="52" y="263" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) warehouse_id</text>
+<rect x="45" y="268" width="205" height="18" fill="#fff" stroke="none"/>
+<text x="52" y="281" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(100) warehouse_name</text>
+<rect x="45" y="286" width="205" height="18" fill="#fff" stroke="none"/>
+<text x="52" y="299" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ TEXT location_address</text>
+<rect x="45" y="304" width="205" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="52" y="317" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT capacity</text>
+<path d="M45 232v90 M250 232v90" stroke="#a7a7a7"/>
+</g>
+<g id="shipment">
+<rect x="475" y="175" width="240" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="595" y="191.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">Shipment</text>
+<rect x="475" y="200" width="240" height="18" fill="#fff" stroke="none"/>
+<text x="482" y="213" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="475" y="218" width="240" height="18" fill="#fff" stroke="none"/>
+<text x="482" y="231" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) shipment_id</text>
+<rect x="475" y="236" width="240" height="18" fill="#fff" stroke="none"/>
+<text x="482" y="249" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(50) tracking_number</text>
+<rect x="475" y="254" width="240" height="18" fill="#fff" stroke="none"/>
+<text x="482" y="267" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) source_warehouse_id</text>
+<rect x="475" y="272" width="240" height="18" fill="#fff" stroke="none"/>
+<text x="482" y="285" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) dest_warehouse_id</text>
+<rect x="475" y="290" width="240" height="18" fill="#fff" stroke="none"/>
+<text x="482" y="303" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DATETIME dispatch_date</text>
+<rect x="475" y="308" width="240" height="18" fill="#fff" stroke="none"/>
+<text x="482" y="321" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DATETIME estimated_arrival</text>
+<rect x="475" y="326" width="240" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="482" y="339" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(20) status</text>
+<path d="M475 200v144 M715 200v144" stroke="#a7a7a7"/>
+</g>
+<g id="shipment_detail">
+<rect x="850" y="220" width="205" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="952.5" y="236.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">ShipmentDetail</text>
+<rect x="850" y="245" width="205" height="18" fill="#fff" stroke="none"/>
+<text x="857" y="258" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="850" y="263" width="205" height="18" fill="#fff" stroke="none"/>
+<text x="857" y="276" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) shipment_id</text>
+<rect x="850" y="281" width="205" height="18" fill="#fff" stroke="none"/>
+<text x="857" y="294" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) product_id</text>
+<rect x="850" y="299" width="205" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="857" y="312" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT shipped_quantity</text>
+<path d="M850 245v72 M1055 245v72" stroke="#a7a7a7"/>
+</g>
+<g id="product">
+<rect x="1315" y="215" width="230" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="1430" y="231.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">Product</text>
+<rect x="1315" y="240" width="230" height="18" fill="#fff" stroke="none"/>
+<text x="1322" y="253" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="1315" y="258" width="230" height="18" fill="#fff" stroke="none"/>
+<text x="1322" y="271" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) product_id</text>
+<rect x="1315" y="276" width="230" height="18" fill="#fff" stroke="none"/>
+<text x="1322" y="289" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(100) product_name</text>
+<rect x="1315" y="294" width="230" height="18" fill="#fff" stroke="none"/>
+<text x="1322" y="307" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(20) unit</text>
+<rect x="1315" y="312" width="230" height="18" fill="#fff" stroke="none"/>
+<text x="1322" y="325" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT min_reorder_level</text>
+<rect x="1315" y="330" width="230" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="1322" y="343" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DECIMAL(10, 2) unit_price</text>
+<path d="M1315 240v108 M1545 240v108" stroke="#a7a7a7"/>
+</g>
+<g id="inventory">
+<rect x="150" y="530" width="215" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="257.5" y="546.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">Inventory</text>
+<rect x="150" y="555" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="157" y="568" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="150" y="573" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="157" y="586" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) warehouse_id</text>
+<rect x="150" y="591" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="157" y="604" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) product_id</text>
+<rect x="150" y="609" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="157" y="622" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT quantity_on_hand</text>
+<rect x="150" y="627" width="215" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="157" y="640" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DATETIME last_updated</text>
+<path d="M150 555v90 M365 555v90" stroke="#a7a7a7"/>
+</g>
+<g id="supplier">
+<rect x="440" y="480" width="195" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="537.5" y="496.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">Supplier</text>
+<rect x="440" y="505" width="195" height="18" fill="#fff" stroke="none"/>
+<text x="447" y="518" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="440" y="523" width="195" height="18" fill="#fff" stroke="none"/>
+<text x="447" y="536" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) supplier_id</text>
+<rect x="440" y="541" width="195" height="18" fill="#fff" stroke="none"/>
+<text x="447" y="554" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(100) supplier_name</text>
+<rect x="440" y="559" width="195" height="18" fill="#fff" stroke="none"/>
+<text x="447" y="572" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(100) contact_email</text>
+<rect x="440" y="577" width="195" height="18" fill="#fff" stroke="none"/>
+<text x="447" y="590" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(20) phone_number</text>
+<rect x="440" y="595" width="195" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="447" y="608" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ TEXT address</text>
+<path d="M440 505v108 M635 505v108" stroke="#a7a7a7"/>
+</g>
+<g id="supplier_order">
+<rect x="790" y="495" width="210" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="895" y="511.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">SupplierOrder</text>
+<rect x="790" y="520" width="210" height="18" fill="#fff" stroke="none"/>
+<text x="797" y="533" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="790" y="538" width="210" height="18" fill="#fff" stroke="none"/>
+<text x="797" y="551" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) order_id</text>
+<rect x="790" y="556" width="210" height="18" fill="#fff" stroke="none"/>
+<text x="797" y="569" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) supplier_id</text>
+<rect x="790" y="574" width="210" height="18" fill="#fff" stroke="none"/>
+<text x="797" y="587" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DATE order_date</text>
+<rect x="790" y="592" width="210" height="18" fill="#fff" stroke="none"/>
+<text x="797" y="605" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(20) status</text>
+<rect x="790" y="610" width="210" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="797" y="623" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DECIMAL(12, 2) total_amount</text>
+<path d="M790 520v108 M1000 520v108" stroke="#a7a7a7"/>
+</g>
+<g id="supplier_order_detail">
+<rect x="1160" y="520" width="216" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="1268" y="536.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">SupplierOrderDetail</text>
+<rect x="1160" y="545" width="216" height="18" fill="#fff" stroke="none"/>
+<text x="1167" y="558" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="1160" y="563" width="216" height="18" fill="#fff" stroke="none"/>
+<text x="1167" y="576" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) order_id</text>
+<rect x="1160" y="581" width="216" height="18" fill="#fff" stroke="none"/>
+<text x="1167" y="594" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) product_id</text>
+<rect x="1160" y="599" width="216" height="18" fill="#fff" stroke="none"/>
+<text x="1167" y="612" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT order_quantity</text>
+<rect x="1160" y="617" width="216" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="1167" y="630" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DECIMAL(10, 2) unit_price</text>
+<path d="M1160 545v90 M1376 545v90" stroke="#a7a7a7"/>
+</g>
+<g id="product_structure">
+<rect x="1423" y="635" width="224" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="1535" y="651.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">ProductStructure</text>
+<rect x="1423" y="660" width="224" height="18" fill="#fff" stroke="none"/>
+<text x="1430" y="673" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="1423" y="678" width="224" height="18" fill="#fff" stroke="none"/>
+<text x="1430" y="691" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) parent_product_id</text>
+<rect x="1423" y="696" width="224" height="18" fill="#fff" stroke="none"/>
+<text x="1430" y="709" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) child_component_id</text>
+<rect x="1423" y="714" width="224" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="1430" y="727" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT quantity_required</text>
+<path d="M1423 660v72 M1647 660v72" stroke="#a7a7a7"/>
+</g>
+<g id="restock_alert">
+<rect x="445" y="705" width="215" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="552.5" y="721.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">RestockAlert</text>
+<rect x="445" y="730" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="452" y="743" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="445" y="748" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="452" y="761" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) alert_id</text>
+<rect x="445" y="766" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="452" y="779" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) warehouse_id</text>
+<rect x="445" y="784" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="452" y="797" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(10) product_id</text>
+<rect x="445" y="802" width="215" height="18" fill="#fff" stroke="none"/>
+<text x="452" y="815" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DATETIME alert_date</text>
+<rect x="445" y="820" width="215" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="452" y="833" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(20) status</text>
+<path d="M445 730v108 M660 730v108" stroke="#a7a7a7"/>
+</g>
+<g id="workspace">
+<rect x="190" y="38" width="225" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="302.5" y="54.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">Workspace</text>
+<rect x="190" y="63" width="225" height="18" fill="#fff" stroke="none"/>
+<text x="197" y="76" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="190" y="81" width="225" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="197" y="94" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(100) name</text>
+<path d="M190 63v36 M415 63v36" stroke="#a7a7a7"/>
+</g>
+<g id="workspace_member">
+<rect x="710" y="36" width="225" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="822.5" y="52.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">WorkspaceMember</text>
+<rect x="710" y="61" width="225" height="18" fill="#fff" stroke="none"/>
+<text x="717" y="74" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ BIGINT UNSIGNED workspace_id</text>
+<rect x="710" y="79" width="225" height="18" fill="#fff" stroke="none"/>
+<text x="717" y="92" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT UNSIGNED user_id</text>
+<rect x="710" y="97" width="225" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="717" y="110" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ ENUM role</text>
+<path d="M710 61v54 M935 61v54" stroke="#a7a7a7"/>
+</g>
+<g id="app_user">
+<rect x="1240" y="20" width="235" height="25" fill="#fff" stroke="#a7a7a7"/>
+<text x="1357.5" y="36.5" text-anchor="middle" font-size="14" font-weight="700" fill="#171717">AppUser</text>
+<rect x="1240" y="45" width="235" height="18" fill="#fff" stroke="none"/>
+<text x="1247" y="58" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT UNSIGNED user_id</text>
+<rect x="1240" y="63" width="235" height="18" fill="#fff" stroke="none"/>
+<text x="1247" y="76" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ VARCHAR(32) username</text>
+<rect x="1240" y="81" width="235" height="18" fill="#fff" stroke="none"/>
+<text x="1247" y="94" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ CHAR(97) password_hash</text>
+<rect x="1240" y="99" width="235" height="18" fill="#fff" stroke="none"/>
+<text x="1247" y="112" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ INT UNSIGNED failed_attempts</text>
+<rect x="1240" y="117" width="235" height="18" fill="#fff" stroke="#a7a7a7"/>
+<text x="1247" y="130" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DATETIME retry_after</text>
+<path d="M1240 45v90 M1475 45v90" stroke="#a7a7a7"/>
+</g>
+<text x="470" y="140" text-anchor="start" font-size="13" font-weight="400" fill="#424242">WORKSPACE owns 0..* records of each operational entity; each record belongs to exactly 1 WORKSPACE.</text>
+</svg>
