@@ -16,7 +16,7 @@ def session():
         port=int(os.getenv("DB_PORT", "3306")),
         user=os.getenv("DB_USER", "warehouse_app"),
         password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "supply_chain_g3"),
+        database=os.getenv("DB_NAME", "supply_chain_g3_workspaces"),
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,
         connect_timeout=5,
