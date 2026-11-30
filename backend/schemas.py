@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+import re
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
@@ -9,7 +10,11 @@ Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 PositiveInt = Annotated[int, Field(gt=0, le=2147483647)]
 NonnegativeInt = Annotated[int, Field(ge=0, le=2147483647)]
 Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
-
+OrderQuantity = Annotated[int, Field(ge=1, le=10_000)]
+OrderUnitPrice = Annotated[
+    Decimal,
+    Field(ge=0, le=Decimal("99999999.99"), max_digits=10, decimal_places=2),
+]
 
 class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -40,9 +45,31 @@ class Product(Payload):
 class Supplier(Payload):
     supplier_id: Identifier
     supplier_name: Name
-    contact_email: str | None = Field(default=None, max_length=100)
-    phone_number: str | None = Field(default=None, max_length=20)
-    address: str | None = Field(default=None, max_length=4000)
+    contact_email: str = Field(min_length=1, max_length=100)
+    phone_number: Annotated[str, StringConstraints(min_length=11, max_length=11, pattern=r"^[0-9]{11}$")]
+    address: str = Field(min_length=1, max_length=100)
+
+    @field_validator("contact_email", mode="before")
+    @classmethod
+    def validate_contact_email(cls, value):
+        if isinstance(value, str) and (
+            any(character.isspace() for character in value)
+            or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value)
+        ):
+            raise ValueError("Enter a valid email address without spaces.")
+        return value
+
+    @field_validator("address", mode="before")
+    @classmethod
+    def validate_address(cls, value):
+        if isinstance(value, str):
+            allowed_punctuation = ",./#-"
+            if not value.strip() or not any(character.isalnum() for character in value):
+                raise ValueError("Address cannot be blank and must contain a letter or number.")
+            if any(not (character.isalnum() or character == " " or character in allowed_punctuation)
+                   for character in value):
+                raise ValueError("Use letters, numbers, spaces, and , . / - # only; enter the address on one line.")
+        return value
 
 
 class Stock(Payload):
@@ -75,8 +102,8 @@ class Shipment(Payload):
 
 
 class OrderLine(Payload):
-    order_quantity: PositiveInt
-    unit_price: Price
+    order_quantity: OrderQuantity
+    unit_price: OrderUnitPrice
 
 
 class ShipmentLine(Payload):
