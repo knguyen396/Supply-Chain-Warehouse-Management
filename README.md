@@ -22,14 +22,53 @@ Mỗi workspace có dữ liệu và thành viên riêng. Người dùng đăng k
 | Cảnh báo nhập hàng | Theo dõi sản phẩm dưới ngưỡng tồn; cảnh báo tự đóng khi không còn dưới ngưỡng. |
 | Tài khoản và CSV | Quản lý vai trò trong workspace; nhập CSV kho, sản phẩm và tồn kho. |
 
-## Thành viên
+## Công nghệ
 
-| Họ và tên | Mã số sinh viên | GitHub |
-| --- | --- | --- |
-| Phạm Cao Gia Khang | N24DECE076 | [giakhangcd](https://github.com/giakhangcd) |
-| Nguyễn Gia Kiệt | N24DECE079 | [knguyen396](https://github.com/knguyen396) |
-| Vũ Hoàng Khang | N24DECE077 | [hkang263](https://github.com/hkang263) |
-| Trương Tuấn Huy | N22DCDK032 | [tuanhuy060](https://github.com/tuanhuy060) |
+| Thành phần | Công nghệ |
+| --- | --- |
+| Giao diện | HTML, CSS, JavaScript |
+| API và máy chủ web | Python, FastAPI, Uvicorn |
+| Cơ sở dữ liệu | MySQL, InnoDB |
+| Kết nối và kiểm tra dữ liệu | PyMySQL, Pydantic |
+| Cấu hình | python-dotenv, biến môi trường |
+| Kiểm thử | unittest, SQL assertions, Chrome cho test giao diện |
+
+## Kiến trúc hệ thống
+
+```text
+Trình duyệt
+    │ HTTP / JSON + cookie phiên
+    ▼
+FastAPI ── phục vụ HTML, CSS và JavaScript
+    │ PyMySQL / SQL transactions
+    ▼
+MySQL ── bảng, khóa, ràng buộc, view và trigger
+```
+
+Trình duyệt không kết nối trực tiếp với MySQL. FastAPI xác định tài khoản và workspace đang chọn, kiểm tra quyền, rồi chạy SQL. Các khóa ghép có `workspace_id` ngăn bản ghi nghiệp vụ tham chiếu sang workspace khác.
+
+## Cấu trúc thư mục
+
+```text
+Supply-Chain-Warehouse-Management/
+├── backend/
+│   ├── main.py           # Điểm vào FastAPI và xử lý lỗi
+│   ├── auth.py           # Phiên, workspace và phân quyền
+│   ├── routes.py         # API nghiệp vụ
+│   ├── schemas.py        # Kiểm tra dữ liệu đầu vào
+│   ├── csv_import.py     # Ghép cột, xem trước và nhập CSV
+│   ├── database.py       # Kết nối và giao dịch MySQL
+│   └── create_admin.py   # Tạo Admin cho workspace có sẵn
+├── frontend/
+│   ├── index.html
+│   └── assets/
+├── database/            # 9 script SQL chính thức của bản Workspace
+├── docs/                # Thiết kế và tài liệu Phase 1–2
+├── tests/               # Kiểm thử API, workspace và giao diện
+├── .env.example
+├── requirements.txt
+└── README.md
+```
 
 ## Mã nguồn, tài liệu và dữ liệu
 
@@ -107,6 +146,58 @@ Nhập tên đăng nhập và mật khẩu từ 8 đến 16 ký tự, có ít nh
 ```
 
 Mở [giao diện](http://127.0.0.1:8000/) hoặc [Swagger](http://127.0.0.1:8000/docs). Giữ terminal chạy trong lúc sử dụng; nhấn `Ctrl+C` để dừng FastAPI.
+
+## Triển khai cơ sở dữ liệu
+
+Schema `supply_chain_g3_workspaces` có **14 bảng**: 10 bảng nghiệp vụ, bảng `workspace` và 3 bảng tài khoản, thành viên, phiên đăng nhập. Dữ liệu nghiệp vụ dùng khóa theo workspace. Trigger kiểm soát chuyển trạng thái, đồng bộ tổng tiền đơn nhập, cập nhật tồn khi hoàn tất chuyển kho, xử lý cảnh báo và chặn vòng lặp BOM.
+
+| Script | Mục đích |
+| --- | --- |
+| [01_schema.sql](database/01_schema.sql) | Tạo schema, bảng nghiệp vụ và ràng buộc. |
+| [02_mock_data.sql](database/02_mock_data.sql) | Nạp kho, sản phẩm, tồn, BOM, đơn nhập, chuyến chuyển và cảnh báo mẫu vào Demo G3; không tạo tài khoản web. |
+| [03_queries.sql](database/03_queries.sql) | Q1–Q3: phân tích tồn kho. |
+| [04_queries.sql](database/04_queries.sql) | Q4–Q7: nhà cung cấp, chuyển kho và BOM. |
+| [05_views.sql](database/05_views.sql) | Tạo hai view dùng trong ứng dụng. |
+| [06_queries_8.9.10.sql](database/06_queries_8.9.10.sql) | Q8–Q10: sản phẩm chưa đặt, kho có tổng tồn cao nhất và xếp hạng lượng chuyển. |
+| [07_triggers.sql](database/07_triggers.sql) | Cài các trigger nghiệp vụ. |
+| [08_trigger_tests.sql](database/08_trigger_tests.sql) | Kiểm thử trigger trên schema test và rollback dữ liệu test. |
+| [09_app_auth.sql](database/09_app_auth.sql) | Tạo bảng tài khoản, thành viên và phiên đăng nhập. |
+
+### Mười truy vấn phân tích
+
+| Mã | Mục đích | Kỹ thuật chính |
+| --- | --- | --- |
+| Q1 | Tổng tồn theo sản phẩm, kể cả sản phẩm chưa có bản ghi tồn | LEFT JOIN, SUM, COALESCE |
+| Q2 | Tìm vị trí có tồn dưới ngưỡng nhập lại và tính lượng thiếu | JOIN, điều kiện so sánh |
+| Q3 | Tính tổng giá trị tồn của mỗi kho theo đơn giá sản phẩm | LEFT JOIN, SUM |
+| Q4 | Thống kê số đơn và giá trị mua theo nhà cung cấp, không tính đơn hủy | LEFT JOIN, COUNT, SUM, AVG |
+| Q5 | Tìm nhà cung cấp có tổng giá trị mua cao hơn mức trung bình giữa các nhà cung cấp | CTE, truy vấn con |
+| Q6 | Đếm chuyến chuyển kho theo kho nguồn và trạng thái | JOIN, GROUP BY |
+| Q7 | Duyệt BOM nhiều cấp và tính số lượng quy đổi theo từng đường dẫn | Recursive CTE, JSON |
+| Q8 | Tìm sản phẩm chưa từng xuất hiện trong chi tiết đơn nhập | NOT EXISTS |
+| Q9 | Tìm kho có tổng lượng tồn lớn nhất, kể cả đồng hạng | CTE, MAX |
+| Q10 | Xếp hạng sản phẩm theo lượng đã chuyển trong các chuyến hoàn tất | SUM có điều kiện, RANK |
+
+Hai view không tính vào 10 truy vấn trên:
+
+- `vw_inventory_status`: tình trạng tồn theo kho và sản phẩm, dùng ở trang **Tồn kho**.
+- `vw_supplier_order_summary`: thông tin đơn nhập và nhà cung cấp, dùng ở trang **Đơn nhập hàng**.
+
+## Tổng quan API
+
+Danh sách đầy đủ và mẫu request xem tại [Swagger local](http://127.0.0.1:8000/docs). Các route dưới đây là ví dụ:
+
+| Method | Endpoint | Mục đích |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Tạo workspace mới và tài khoản Admin. |
+| POST / GET | `/api/auth/login` / `/api/auth/me` | Đăng nhập / đọc thông tin phiên. |
+| POST | `/api/workspaces/switch` | Chuyển sang workspace đã có quyền truy cập. |
+| GET | `/api/dashboard` | Xem số liệu tổng quan. |
+| GET / POST | `/api/products/{product_id}/bom` | Xem BOM / thêm linh kiện trực tiếp trên nhánh có chức năng chỉnh BOM. |
+| PUT | `/api/inventory/{warehouse_id}/{product_id}` | Cập nhật lượng tồn tại một kho. |
+| PATCH | `/api/orders/{record_id}/status` | Chuyển trạng thái đơn nhập. |
+| PATCH | `/api/shipments/{record_id}/status` | Chuyển trạng thái chuyến. |
+| POST | `/api/import/{kind}` | Xem trước hoặc xác nhận nhập CSV. |
 
 ## Triển khai trên Railway
 
@@ -204,3 +295,23 @@ Lượt xác minh local cho bản Workspace đã ghi nhận **27/27 kiểm tra S
 | `Unknown database`, thiếu bảng hoặc view | Kiểm tra `DB_NAME` và thứ tự khởi tạo; không chạy lại toàn bộ script nếu schema đã có dữ liệu. |
 | Đăng nhập được nhưng không thấy dữ liệu demo | Kiểm tra workspace đang chọn và tài khoản có membership trong **Demo G3**. |
 | Giao diện Railway không có tính năng mới | Kiểm tra nhánh và commit của deployment; nếu đúng commit, tải lại trang bỏ qua cache. |
+
+## Các giai đoạn đồ án
+
+| Phase | Nội dung |
+| --- | --- |
+| 1 | Mục tiêu, yêu cầu, quy tắc nghiệp vụ và phạm vi hệ thống. |
+| 2 | EER, lược đồ quan hệ, từ điển dữ liệu và chuẩn hóa. |
+| 3 | DDL, dữ liệu mẫu, truy vấn, view, trigger và kiểm thử SQL. |
+| 4 | Tích hợp web, phân quyền, kiểm thử nghiệp vụ, triển khai và trình diễn. |
+
+## Thành viên
+
+| Họ và tên | Mã số sinh viên | GitHub | Công việc | Truy vấn và nội dung demo |
+| --- | --- | --- | --- | --- |
+| Phạm Cao Gia Khang | N24DECE076 | [giakhangcd](https://github.com/giakhangcd) | Viết schema và dữ liệu mẫu; tích hợp ứng dụng; kiểm thử đăng nhập, phân quyền và danh mục; viết README, báo cáo, triển khai Railway, phân công và tổng hợp công việc. | Q1 — đối chiếu danh mục và tổng tồn theo sản phẩm. |
+| Nguyễn Gia Kiệt | N24DECE079 | [knguyen396](https://github.com/knguyen396) | Viết view và truy vấn SQL; kiểm thử nhà cung cấp, đơn nhập hàng và đồng bộ tổng tiền. | Q4, Q5, Q8 và `vw_supplier_order_summary`. |
+| Vũ Hoàng Khang | N24DECE077 | [hkang263](https://github.com/hkang263) | Viết các truy vấn báo cáo SQL; kiểm thử trang Tổng quan, tồn kho và cảnh báo nhập hàng. | Q2, Q3, Q9 và `vw_inventory_status`. |
+| Trương Tuấn Huy | N22DCDK032 | [tuanhuy060](https://github.com/tuanhuy060) | Viết trigger và kịch bản kiểm thử SQL; kiểm thử chuyển kho và cấu trúc sản phẩm (BOM). | Q6, Q7, Q10 — chuyển kho và BOM. |
+
+Phân công truy vấn ở bảng trên dùng cho kiểm thử và trình diễn; các file SQL vẫn giữ nguyên.
