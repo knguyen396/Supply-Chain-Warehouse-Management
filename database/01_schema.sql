@@ -36,9 +36,12 @@ CREATE TABLE supplier (
     workspace_id BIGINT UNSIGNED NOT NULL,
     supplier_id VARCHAR(10) NOT NULL,
     supplier_name VARCHAR(100) NOT NULL,
-    contact_email VARCHAR(100),
-    phone_number VARCHAR(20),
-    address TEXT,
+    contact_email VARCHAR(100) NOT NULL,
+    phone_number VARCHAR(20) NOT NULL,
+    address TEXT NOT NULL,
+    CONSTRAINT chk_supplier_email_nonblank CHECK (CHAR_LENGTH(TRIM(contact_email)) > 0),
+    CONSTRAINT chk_supplier_phone_nonblank CHECK (CHAR_LENGTH(TRIM(phone_number)) > 0),
+    CONSTRAINT chk_supplier_address_nonblank CHECK (CHAR_LENGTH(TRIM(address)) > 0),
     PRIMARY KEY (workspace_id, supplier_id),
     FOREIGN KEY (workspace_id) REFERENCES workspace (workspace_id)
 ) ENGINE = InnoDB;

@@ -35,6 +35,33 @@ def home():
 async def validation_error(request: Request, exc: RequestValidationError):
     error = exc.errors()[0]
     field = ".".join(str(part) for part in error["loc"][1:])
+    if error["loc"] == ("body", "order_quantity"):
+        return JSONResponse({"detail": "Số lượng đơn nhập phải là số nguyên từ 1 đến 10.000."}, status_code=422)
+    quantity_labels = {
+        "capacity": "Sức chứa kho",
+        "quantity_on_hand": "Số lượng tồn kho",
+        "min_reorder_level": "Ngưỡng nhập lại",
+        "shipped_quantity": "Số lượng chuyển kho",
+    }
+    if error["loc"][0] == "body" and field in quantity_labels and error["type"] == "less_than_equal":
+        return JSONResponse({"detail": f"{quantity_labels[field]} không được vượt quá 100.000."}, status_code=422)
+    supplier_fields = {
+        "contact_email": "Email",
+        "phone_number": "Số điện thoại",
+        "address": "Địa chỉ",
+    }
+    if request.url.path.split("/")[:3] == ["", "api", "suppliers"] and field in supplier_fields:
+        label = supplier_fields[field]
+        message = {
+            "missing": f"{label} nhà cung cấp là bắt buộc.",
+            "string_type": f"{label} nhà cung cấp phải là văn bản và không được để trống.",
+            "string_too_short": f"{label} nhà cung cấp không được để trống.",
+            "string_too_long": f"{label} nhà cung cấp quá dài.",
+        }.get(error["type"])
+        if message is None and error["type"] == "value_error":
+            message = str(error["ctx"]["error"])
+        if message:
+            return JSONResponse({"detail": message}, status_code=422)
     return JSONResponse({"detail": f"{field}: {error['msg']}"}, status_code=422)
 
 

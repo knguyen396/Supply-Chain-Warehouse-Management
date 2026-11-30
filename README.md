@@ -79,7 +79,7 @@ Riêng workspace **Demo G3** đã nạp bằng SQL, nếu muốn đăng nhập t
 .\.venv\Scripts\python.exe -m backend.create_admin --workspace-id 1
 ```
 
-Nhập tên đăng nhập và mật khẩu ít nhất 12 ký tự. Script băm mật khẩu và lưu tài khoản với vai trò Admin. Sau đó chạy ứng dụng:
+Nhập tên đăng nhập và mật khẩu từ 8 đến 16 ký tự, có ít nhất một chữ hoa A–Z, một chữ số và một ký tự đặc biệt như `!` hoặc `@`. Script băm mật khẩu và lưu tài khoản với vai trò Admin. Sau đó chạy ứng dụng:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
@@ -126,12 +126,14 @@ API bảo vệ bằng cookie phiên. Các yêu cầu ghi, gồm đăng nhập v�
 
 - **Truy vấn SQL:** Chạy các file `03`, `04`, `06` để xem 10 truy vấn. Mặc định chúng chọn workspace **Demo G3**; có thể đặt `SET @workspace_id = 2;` trong cùng kết nối và thay `2` bằng mã workspace cần xem. Đây là các script chạy thủ công bằng tài khoản MySQL, không phải phần phân quyền của API.
 - **Kiểm thử trigger:** Chỉ trên MySQL test có dữ liệu **Demo G3** mới nạp, đặt `SET @g3_allow_test_writes = 1;` trong cùng kết nối rồi chạy [`08_trigger_tests.sql`](database/08_trigger_tests.sql). Các ca ghi dữ liệu dùng transaction và rollback. Không chạy trên Railway demo.
-- **API:** Khởi động app trỏ đến database test riêng. Đặt `G3_TEST_ADMIN_USERNAME` và `G3_TEST_ADMIN_PASSWORD` trong môi trường terminal; đặt `G3_TEST_URL` nếu app không chạy ở địa chỉ mặc định `http://127.0.0.1:8000`. Sau đó chạy:
+- **API tích hợp:** Khởi động app local trỏ đến MySQL test riêng đã cài schema, views, triggers và bảng tài khoản. Không cần nạp Demo G3 hay tạo sẵn Admin: mỗi bài test tự đăng ký một workspace, tạo tài khoản và nạp dữ liệu cần dùng qua API. Đặt `G3_TEST_URL` theo cổng local của app và chủ động cho phép ghi:
 
   ```powershell
-  .\.venv\Scripts\python.exe -m unittest discover -s tests
+  $env:G3_TEST_URL = "http://127.0.0.1:8000"
+  $env:G3_INTEGRATION_TEST_WRITES = "1"
+  .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_integration.py -v
   ```
 
-  Bộ test có ghi dữ liệu. Dùng database riêng có thể tạo lại; không chạy trên bản demo đang dùng chung hoặc dữ liệu cần giữ. Nếu thiếu tài khoản kiểm thử, bộ test sẽ bị bỏ qua, không phải đã vượt qua.
+  Chạy lại được mà không cần reset giữa các lần. Workspace và tài khoản thử vẫn còn trong MySQL sau khi chạy, nên chỉ dùng database test có thể tạo lại. Không kết nối app test tới Railway hoặc dữ liệu cần giữ. Nếu không bật biến cho phép ghi, bộ test sẽ được bỏ qua.
 - **Workspace và CSV:** Đặt `G3_WORKSPACE_TEST_URL` trỏ tới app kiểm thử rồi chạy `python -m unittest discover -s tests -p test_workspaces.py`. Để chạy thêm kiểm tra khóa ngoại và BOM trực tiếp, đặt `G3_WORKSPACE_TEST_SQL=1` và trỏ `DB_*` tới đúng schema kiểm thử mà app đang dùng. Có thể chạy test trình duyệt `node tests/workspace_browser.mjs` với `G3_WORKSPACE_TEST_URL` và `G3_TEST_CHROME_URL` trỏ tới Chrome test có bật remote debugging trong profile riêng.
 - **Git:** Mỗi thành viên dùng MySQL local của mình, sửa trên nhánh riêng và mở Pull Request để thành viên khác kiểm tra trước khi merge vào `main`.

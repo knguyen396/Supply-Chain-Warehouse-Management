@@ -1,11 +1,13 @@
 import hashlib
 import hmac
 import os
+import re
 import secrets
+from string import punctuation
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from pymysql.err import IntegrityError
 
 from .database import session
@@ -34,8 +36,17 @@ class Credentials(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+def validate_new_password(value: str) -> str:
+    if not re.search(r"[A-Z]", value) or not re.search(r"[0-9]", value) or not any(c in punctuation for c in value):
+        raise ValueError("Mật khẩu phải có chữ in hoa, chữ số và ký tự đặc biệt.")
+    return value
+
+
+NewPassword = Annotated[str, Field(min_length=8, max_length=16), AfterValidator(validate_new_password)]
+
+
 class NewUser(Credentials):
-    password: str = Field(min_length=12, max_length=128)
+    password: NewPassword
     role: Role
 
 
@@ -56,7 +67,7 @@ class WorkspaceSwitch(BaseModel):
 
 
 class Registration(Credentials):
-    password: str = Field(min_length=12, max_length=128)
+    password: NewPassword
     workspace_name: WorkspaceName
 
 
@@ -281,8 +292,13 @@ def list_users(actor=Depends(admin_only)):
 def create_user(payload: NewUser, actor=Depends(admin_only)):
     hashed = password_hash(payload.password)
     with session() as cursor:
-        cursor.execute("INSERT INTO app_user (username, password_hash) VALUES (%s, %s)",
-                       (payload.username.lower(), hashed))
+        try:
+            cursor.execute("INSERT INTO app_user (username, password_hash) VALUES (%s, %s)",
+                           (payload.username.lower(), hashed))
+        except IntegrityError as exc:
+            if exc.args[0] != 1062:
+                raise
+            raise HTTPException(409, "Tên đăng nhập đã được sử dụng.") from None
         cursor.execute("INSERT INTO workspace_member (workspace_id, user_id, role) VALUES (%s, %s, %s)",
                        (actor["workspace_id"], cursor.lastrowid, payload.role))
     return {"username": payload.username.lower(), "role": payload.role}
