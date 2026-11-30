@@ -4,7 +4,7 @@ The following business rules and constraints define how the database operates:
 
 1.Inventory & Warehouse Constraints:
 
--BR-101: A warehouse must have a unique identifier (warehouse_id) and a defined storage capacity and capacity > 0.
+-BR-101: A warehouse identifier (warehouse_id) must be unique within its workspace. Each warehouse must have a defined storage capacity greater than zero (capacity > 0).
 -BR-102: A product can be stored in zero or multiple warehouses. The quantity_on_hand in any warehouse cannot be negative (quantity_on_hand >= 0). 
 -BR-103 (Restock Constraint): When quantity_on_hand for a product in a warehouse drops below the product's min_reorder_level, the system shall create a restock alert with an initial status of Pending.
 
@@ -28,3 +28,11 @@ The following business rules and constraints define how the database operates:
 -BR-405 (Shipment Quantity Constraint): A shipment cannot be completed if the source warehouse does not have sufficient quantity_on_hand for the shipped product.
 -BR-406: Shipment status shall follow the allowed states Pending, In-Transit, Completed, or Canceled. A shipment may transition from Pending to In-Transit, and from In-Transit to Completed. A pending shipment may also be Canceled.A Pending shipment may have zero or more line items. A shipment must have at least one line item before it can transition to In-Transit and must retain at least one line item while In-Transit or Completed.
 -BR-407: (Restock Alert Status): A restock alert shall have one of two statuses: Pending or Resolved. A newly created alert shall have the status Pending. The status may be changed to Resolved when the alert has been handled.
+
+5. Workspace and Access Rules:
+
+-BR-501: Each business record belongs to exactly one workspace. Business identifiers may be reused across workspaces; a shipment tracking number must be unique within its workspace.
+-BR-502: A username is unique across the application. A user may belong to multiple workspaces but may have only one membership and one role per workspace. Available membership roles are admin, warehouse, procurement, and logistics.
+-BR-503: A user who creates a workspace receives an admin membership in that workspace. During new account registration, the account, its first workspace, and its initial admin membership are created together.
+-BR-504: Users can select only a workspace of which they are a member. Access to its data and operations is determined by the membership role in the active workspace.
+-BR-505: Related business records must belong to the same workspace. For example, a shipment and both its source and destination warehouses must share the same workspace.
