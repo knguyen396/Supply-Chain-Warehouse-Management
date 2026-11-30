@@ -1,4 +1,6 @@
-USE supply_chain_g3;
+USE supply_chain_g3_workspaces;
+
+SET @workspace_id = COALESCE(@workspace_id, (SELECT MIN(workspace_id) FROM workspace WHERE name = 'Demo G3'));
 
 SELECT
     s.supplier_id,
@@ -8,8 +10,9 @@ SELECT
     COALESCE(AVG(o.total_amount), 0)     AS gia_tri_trung_binh_moi_don
 FROM supplier AS s
 LEFT JOIN supplier_order AS o
-    ON o.supplier_id = s.supplier_id
+    ON o.workspace_id = s.workspace_id AND o.supplier_id = s.supplier_id
    AND o.status <> 'Canceled'
+WHERE s.workspace_id = @workspace_id
 GROUP BY s.supplier_id, s.supplier_name
 ORDER BY tong_gia_tri_mua DESC;
 
@@ -20,8 +23,9 @@ WITH supplier_total AS (
         COALESCE(SUM(o.total_amount), 0) AS tong_gia_tri
     FROM supplier AS s
     LEFT JOIN supplier_order AS o
-        ON o.supplier_id = s.supplier_id
+        ON o.workspace_id = s.workspace_id AND o.supplier_id = s.supplier_id
        AND o.status <> 'Canceled'
+    WHERE s.workspace_id = @workspace_id
     GROUP BY s.supplier_id, s.supplier_name
 )
 SELECT
@@ -40,7 +44,8 @@ SELECT
     COUNT(sh.shipment_id) AS so_shipment
 FROM shipment AS sh
 JOIN warehouse AS w
-    ON w.warehouse_id = sh.source_warehouse_id
+    ON w.workspace_id = sh.workspace_id AND w.warehouse_id = sh.source_warehouse_id
+WHERE sh.workspace_id = @workspace_id
 GROUP BY w.warehouse_id, w.warehouse_name, sh.status
 ORDER BY w.warehouse_id, sh.status;
 
@@ -55,7 +60,7 @@ WITH RECURSIVE bom AS (
         CAST(ps.quantity_required AS DECIMAL(65, 0)) AS tong_so_luong_quy_doi,
         JSON_ARRAY(ps.parent_product_id, ps.child_component_id) AS duong_dan
     FROM product_structure AS ps
-    WHERE ps.parent_product_id = @root_product_id
+    WHERE ps.workspace_id = @workspace_id AND ps.parent_product_id = @root_product_id
 
     UNION ALL
 
@@ -68,7 +73,7 @@ WITH RECURSIVE bom AS (
         JSON_ARRAY_APPEND(b.duong_dan, '$', ps.child_component_id)
     FROM bom AS b
     JOIN product_structure AS ps
-        ON ps.parent_product_id = b.child_component_id
+        ON ps.workspace_id = @workspace_id AND ps.parent_product_id = b.child_component_id
     WHERE NOT JSON_CONTAINS(b.duong_dan, JSON_QUOTE(ps.child_component_id))
 )
 SELECT
@@ -83,5 +88,5 @@ SELECT
     b.duong_dan
 FROM bom AS b
 JOIN product AS p
-    ON p.product_id = b.child_component_id
+    ON p.workspace_id = @workspace_id AND p.product_id = b.child_component_id
 ORDER BY b.cap, b.parent_product_id, b.child_component_id;

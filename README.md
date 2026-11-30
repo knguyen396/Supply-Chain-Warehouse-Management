@@ -26,7 +26,7 @@ Hệ thống quản lý tồn kho nhiều kho, đơn nhập từ nhà cung cấp
 | [`docs/`](docs/) | Yêu cầu nghiệp vụ, sơ đồ EER, ánh xạ lược đồ, Data Dictionary và chứng minh chuẩn hóa. |
 | [Báo cáo Phase 1](REPORT%20PHASE%201_G3.pdf) | Báo cáo giai đoạn thiết kế ban đầu. |
 
-**Bộ dữ liệu demo:** [`02_mock_data.sql`](database/02_mock_data.sql) chứa dữ liệu giả lập cho 10 bảng nghiệp vụ; không cần tải CSV riêng. Báo cáo tổng hợp Phase 1–4 cần được đặt trong `docs/` và liên kết tại đây trước khi nộp.
+**Bản workspace:** Mỗi doanh nghiệp đăng ký một không gian riêng, có thể có nhiều kho. Người tạo là Admin trong không gian đó. Chín file trong [`database/`](database/) là bộ SQL chính thức cho bản workspace.
 
 ## Cài đặt và chạy local
 
@@ -48,33 +48,35 @@ Chỉ sao chép `.env.example` ở lần cài đầu; không ghi đè `.env` đ�
 
 ### 2. Khởi tạo database
 
-Trên MySQL Server của bạn, dùng tài khoản có quyền tạo schema, bảng, view và trigger. Với một môi trường mới, chạy lần lượt:
+Trên MySQL Server của bạn, dùng tài khoản có quyền tạo schema, bảng, view và trigger. Chạy các file sau từ `database/` trên schema mới:
 
 | Thứ tự | File | Tác dụng |
 | --- | --- | --- |
-| 1 | [`01_schema.sql`](database/01_schema.sql) | Tạo schema `supply_chain_g3`, 10 bảng nghiệp vụ, khóa, ràng buộc và index. |
-| 2 | [`02_mock_data.sql`](database/02_mock_data.sql) | Nạp dữ liệu mẫu. Chạy trước khi cài trigger vì bộ mẫu có bản ghi lịch sử. |
-| 3 | [`05_views.sql`](database/05_views.sql) | Tạo các view báo cáo. |
-| 4 | [`07_triggers.sql`](database/07_triggers.sql) | Cài trigger nghiệp vụ. |
-| 5 | [`09_app_auth.sql`](database/09_app_auth.sql) | Tạo `app_user` và `app_session`. Chọn schema `supply_chain_g3` trước khi chạy vì file không có lệnh `USE`. |
+| 1 | [`01_schema.sql`](database/01_schema.sql) | Tạo `supply_chain_g3_workspaces`, bảng workspace và 10 bảng nghiệp vụ. |
+| 2 | [`02_mock_data.sql`](database/02_mock_data.sql) | Tùy chọn: tạo workspace **Demo G3** và nạp dữ liệu giả lập. Nếu dùng, chạy một lần trước khi cài trigger. |
+| 3 | [`05_views.sql`](database/05_views.sql) | Tạo hai view với dữ liệu được liên kết theo workspace. |
+| 4 | [`07_triggers.sql`](database/07_triggers.sql) | Cài trigger nghiệp vụ có phạm vi workspace. |
+| 5 | [`09_app_auth.sql`](database/09_app_auth.sql) | Tạo bảng tài khoản, vai trò trong workspace và phiên đăng nhập. |
 
-Các script hệ thống dùng tên schema `supply_chain_g3`; đổi `DB_NAME` trong `.env` không đổi schema mà script tạo hoặc chọn. Nếu schema đã có đủ bảng, view, trigger và dữ liệu, không chạy lại bộ khởi tạo.
+Các script dùng tên schema `supply_chain_g3_workspaces`. **Không chạy lại bộ khởi tạo trên schema đã có dữ liệu.** Bộ SQL mới không tự chuyển tài khoản hay dữ liệu từ `supply_chain_g3`. Trên Railway, khởi tạo schema mới trước, thử đăng nhập và nghiệp vụ với bản Workspace, rồi mới chuyển website chính sang schema mới. Giữ schema cũ để dự phòng và sao lưu dữ liệu cần giữ.
 
-### 3. Cấu hình và tạo Admin đầu tiên
+### 3. Cấu hình và tạo workspace đầu tiên
 
 Mở `.env` và điền thông tin kết nối của máy bạn theo [`.env.example`](.env.example):
 
 | Biến | Giá trị hoặc ý nghĩa |
 | --- | --- |
 | `DB_HOST`, `DB_PORT` | Thường là `127.0.0.1` và `3306` khi MySQL chạy local. |
-| `DB_NAME` | `supply_chain_g3` nếu dùng bộ SQL nguyên bản. |
+| `DB_NAME` | `supply_chain_g3_workspaces`. |
 | `DB_USER`, `DB_PASSWORD` | Tài khoản MySQL cho FastAPI. Tên trong file mẫu không tự tạo tài khoản MySQL. Cấp `SELECT`, `INSERT`, `UPDATE`, `DELETE` trên schema ứng dụng; dùng tài khoản khác để cài schema. |
 | `AUTH_SECURE_COOKIE` | Có thể bỏ qua khi chạy local qua HTTP; đặt `1` khi chạy qua HTTPS. |
 
-Không commit `.env` hoặc mật khẩu lên GitHub. Tài khoản MySQL ở trên khác với tài khoản đăng nhập website. Để tạo Admin đầu tiên, chạy:
+Không commit `.env` hoặc mật khẩu lên GitHub. Tài khoản MySQL khác với tài khoản đăng nhập website. Người dùng mới không cần chạy lệnh: trên trang đăng nhập, chọn **Đăng ký workspace riêng** để tạo tài khoản Admin cho một workspace trống.
+
+Riêng workspace **Demo G3** đã nạp bằng SQL, nếu muốn đăng nhập thì xác định mã workspace bằng `SELECT workspace_id, name FROM workspace;` rồi chạy lệnh sau (thay `1` bằng mã thực tế):
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.create_admin
+.\.venv\Scripts\python.exe -m backend.create_admin --workspace-id 1
 ```
 
 Nhập tên đăng nhập và mật khẩu ít nhất 12 ký tự. Script băm mật khẩu và lưu tài khoản với vai trò Admin. Sau đó chạy ứng dụng:
@@ -89,12 +91,12 @@ Mở [giao diện](http://127.0.0.1:8000/) hoặc [Swagger](http://127.0.0.1:800
 
 1. Chuẩn bị MySQL riêng cho bản triển khai, dùng lưu trữ bền vững và chỉ cho backend truy cập qua máy cục bộ hoặc mạng riêng. Nạp các script theo thứ tự ở trên nếu schema còn trống. Không mở cổng MySQL ra Internet.
 2. Đưa mã nguồn lên máy chủ. Đặt các biến `DB_*` trong cấu hình bí mật của môi trường chạy. `127.0.0.1` chỉ phù hợp nếu MySQL chạy trên cùng máy với FastAPI; nếu MySQL ở máy khác, dùng địa chỉ mạng riêng của nó.
-3. Tại thư mục repo trên máy chủ Linux, cài thư viện rồi tạo Admin với cùng cấu hình MySQL mà app sẽ dùng. Tài khoản local không tự chuyển lên máy chủ.
+3. Tại thư mục repo trên máy chủ Linux, cài thư viện. Tài khoản local không tự chuyển lên máy chủ; chỉ cần chạy lệnh tạo Admin nếu muốn cấp tài khoản cho workspace Demo đã được nạp sẵn.
 
    ```bash
    python3 -m venv .venv
    .venv/bin/python -m pip install -r backend/requirements.txt
-   .venv/bin/python -m backend.create_admin
+   .venv/bin/python -m backend.create_admin --workspace-id 1
    ```
 
 4. Chạy Uvicorn sau reverse proxy HTTPS (máy chủ nhận kết nối web và chuyển tiếp về FastAPI). Lệnh sau dùng khi proxy và FastAPI cùng máy. Cấu hình trình quản lý dịch vụ như systemd để chạy lệnh với cùng thư mục làm việc và biến môi trường sau khi máy khởi động lại.
@@ -109,7 +111,9 @@ Mở [giao diện](http://127.0.0.1:8000/) hoặc [Swagger](http://127.0.0.1:800
 
 Form kho dùng danh mục tỉnh/thành phố và phường/xã/đặc khu đóng gói tại `frontend/assets/vietnam-addresses.json`. Nguồn: [Địa Chỉ Việt](https://diachiviet.com/du-lieu-mo/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), bản dữ liệu theo văn bản đến 20/09/2026. Tệp chỉ giữ mã, tên và quan hệ tỉnh–đơn vị cấp xã; ứng dụng không gọi dịch vụ bên ngoài khi nhập địa chỉ.
 
-Admin quản lý danh mục kho, sản phẩm và tài khoản. Trong menu **Tài khoản**, Admin có thể tạo người dùng và gán vai trò. Nhân viên kho chỉnh tồn và xử lý cảnh báo; nhân viên mua hàng quản lý nhà cung cấp và đơn nhập; nhân viên vận chuyển quản lý chuyến hàng. Đổi vai trò sẽ kết thúc các phiên của tài khoản đó.
+Admin quản lý danh mục kho, sản phẩm và tài khoản trong workspace của mình. Trong menu **Tài khoản**, Admin có thể tạo nhân viên và gán vai trò. Nhân viên kho chỉnh tồn và xử lý cảnh báo; nhân viên mua hàng quản lý nhà cung cấp và đơn nhập; nhân viên vận chuyển quản lý chuyến hàng. Đổi vai trò kết thúc các phiên đang dùng workspace đó.
+
+Trong **Kho hàng**, **Sản phẩm** và **Tồn kho**, Admin chọn **Nhập CSV**. Có thể tải mẫu hoặc ghép các cột trong file khác mẫu, xem trước và xác nhận. Chỉ hỗ trợ CSV UTF-8 tối đa 1 MB và 2.000 dòng. Nhập kho và sản phẩm trước tồn kho; không ghi `workspace_id` vào file. Nếu có dòng lỗi hoặc mã trùng, không ghi dòng nào và không ghi đè dữ liệu. Đơn giá dùng dạng số thập phân, ví dụ `250000.50`, không kèm dấu phân nhóm hoặc ký hiệu tiền tệ.
 
 1. Trên bộ dữ liệu mới, đăng nhập bằng tài khoản có quyền vận chuyển. Mở **Tồn kho**, ghi lại tồn của `P002` ở kho `W003` và `W001`.
 2. Mở chuyến nháp `SH004`, bấm **Bắt đầu vận chuyển** rồi **Hoàn tất chuyển kho**. Mở lại **Tồn kho**: `P002` giảm 4 ở `W003` và tăng 4 ở `W001`.
@@ -120,7 +124,8 @@ API bảo vệ bằng cookie phiên. Các yêu cầu ghi, gồm đăng nhập v�
 
 ## Kiểm thử và làm việc nhóm
 
-- **SQL:** Chạy [`03_queries.sql`](database/03_queries.sql), [`04_queries.sql`](database/04_queries.sql) và [`06_queries_8.9.10.sql`](database/06_queries_8.9.10.sql) để xem 10 truy vấn. Chạy [`08_trigger_tests.sql`](database/08_trigger_tests.sql) trên database kiểm thử có dữ liệu mẫu ban đầu và trigger đã cài; xem các dòng `PASS`/`FAIL`.
+- **Truy vấn SQL:** Chạy các file `03`, `04`, `06` để xem 10 truy vấn. Mặc định chúng chọn workspace **Demo G3**; có thể đặt `SET @workspace_id = 2;` trong cùng kết nối và thay `2` bằng mã workspace cần xem. Đây là các script chạy thủ công bằng tài khoản MySQL, không phải phần phân quyền của API.
+- **Kiểm thử trigger:** Chỉ trên MySQL test có dữ liệu **Demo G3** mới nạp, đặt `SET @g3_allow_test_writes = 1;` trong cùng kết nối rồi chạy [`08_trigger_tests.sql`](database/08_trigger_tests.sql). Các ca ghi dữ liệu dùng transaction và rollback. Không chạy trên Railway demo.
 - **API:** Khởi động app trỏ đến database test riêng. Đặt `G3_TEST_ADMIN_USERNAME` và `G3_TEST_ADMIN_PASSWORD` trong môi trường terminal; đặt `G3_TEST_URL` nếu app không chạy ở địa chỉ mặc định `http://127.0.0.1:8000`. Sau đó chạy:
 
   ```powershell
@@ -128,4 +133,5 @@ API bảo vệ bằng cookie phiên. Các yêu cầu ghi, gồm đăng nhập v�
   ```
 
   Bộ test có ghi dữ liệu. Dùng database riêng có thể tạo lại; không chạy trên bản demo đang dùng chung hoặc dữ liệu cần giữ. Nếu thiếu tài khoản kiểm thử, bộ test sẽ bị bỏ qua, không phải đã vượt qua.
+- **Workspace và CSV:** Đặt `G3_WORKSPACE_TEST_URL` trỏ tới app kiểm thử rồi chạy `python -m unittest discover -s tests -p test_workspaces.py`. Để chạy thêm kiểm tra khóa ngoại và BOM trực tiếp, đặt `G3_WORKSPACE_TEST_SQL=1` và trỏ `DB_*` tới đúng schema kiểm thử mà app đang dùng. Có thể chạy test trình duyệt `node tests/workspace_browser.mjs` với `G3_WORKSPACE_TEST_URL` và `G3_TEST_CHROME_URL` trỏ tới Chrome test có bật remote debugging trong profile riêng.
 - **Git:** Mỗi thành viên dùng MySQL local của mình, sửa trên nhánh riêng và mở Pull Request để thành viên khác kiểm tra trước khi merge vào `main`.

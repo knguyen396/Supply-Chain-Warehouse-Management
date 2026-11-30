@@ -73,11 +73,13 @@ function button(label, action, kind = "secondary") {
   return node;
 }
 
-async function api(path, method = "GET", payload) {
+async function api(path, method = "GET", payload, expectedWorkspace = account?.workspace_id) {
   const options = { method, headers: { "X-G3-Request": "1" } };
+  if (expectedWorkspace) options.headers["X-G3-Workspace"] = expectedWorkspace;
   if (payload !== undefined) {
-    options.headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(payload);
+    const csv = payload instanceof Blob;
+    options.headers["Content-Type"] = csv ? "text/csv" : "application/json";
+    options.body = csv ? payload : JSON.stringify(payload);
   }
   const response = await fetch("/api/" + path, options).catch(() => {
     throw new Error("Không kết nối được ứng dụng. Hãy tải lại trang.");
@@ -551,11 +553,101 @@ async function users() {
 }
 
 const navigation = find("#navigation");
+const workspaceSelect = find("#workspace-select");
+const csvAction = find("#csv-action");
+const csvExamples = {
+  warehouses: "warehouse_id,warehouse_name,location_address,capacity\nW001,Kho Hà Nội,12 Phố Huế,1000\n",
+  products: "product_id,product_name,unit,min_reorder_level,unit_price\nP001,Bàn phím,cái,10,250000\n",
+  inventory: "warehouse_id,product_id,quantity_on_hand\nW001,P001,55\n"
+};
+const csvLabels = {
+  warehouse_id: "Mã kho", warehouse_name: "Tên kho", location_address: "Địa chỉ", capacity: "Sức chứa",
+  product_id: "Mã sản phẩm", product_name: "Tên sản phẩm", unit: "Đơn vị tính",
+  unit_price: "Đơn giá", min_reorder_level: "Ngưỡng nhập lại", quantity_on_hand: "Số lượng tồn"
+};
+
+function csvModal(kind) {
+  const wid = account.workspace_id;
+  const fileInput = Object.assign(element("input"), { type: "file", accept: ".csv,text/csv" });
+  const content = element("div", "csv-panel");
+  const mappingArea = element("div");
+  const result = element("div");
+  result.setAttribute("aria-live", "polite");
+  let chosenFile;
+  let selection = 0;
+  fileInput.addEventListener("change", async () => {
+    const revision = ++selection;
+    const file = fileInput.files[0];
+    chosenFile = file;
+    mappingArea.replaceChildren();
+    result.replaceChildren();
+    if (!file) return;
+    try {
+      if (!file.name.toLowerCase().endsWith(".csv")) throw new Error("Hãy chọn file .csv.");
+      if (file.size > 1024 * 1024) throw new Error("File CSV không được vượt quá 1 MB.");
+      const description = await api("import/" + kind + "/inspect", "POST", file, wid);
+      if (revision !== selection || wid !== account?.workspace_id) return;
+      const mappings = description.fields.map((key) => [key,
+        selectInput([["", description.optional.includes(key) ? "Dùng mặc định (0)" : "Chọn cột"], ...description.headers.map((h) => [h, h])],
+          description.mapping[key] ?? "")]);
+      function showPreview(info, query) {
+        result.replaceChildren(element("div", "csv-preview",
+          element("p", "", `${info.valid}/${info.total} dòng hợp lệ; ${info.error_count} lỗi.`),
+          info.errors.length > 0 && element("ul", "", info.errors.map((e) => element("li", "", `Dòng ${e.line}: ${e.message}`))),
+          info.error_count > info.errors.length && element("p", "muted", "Chỉ hiển thị 30 lỗi đầu tiên."),
+          info.preview.length > 0 && element("p", "muted", "Xem tối đa 10 dòng hợp lệ:"),
+          info.preview.length > 0 && table(info.preview, info.columns.map((key) => column(csvLabels[key], key))),
+          !info.error_count && button("Xác nhận nhập", async () => {
+            if (chosenFile !== file || wid !== account?.workspace_id) return;
+            const saved = await api("import/" + kind + "?" + query + "&commit=true", "POST", file, wid);
+            if (saved.error_count) {
+              showPreview(saved, query);
+              notify("Chưa ghi dữ liệu. Hãy kiểm tra lại file.", true);
+              return;
+            }
+            modal.close();
+            notify(`Đã nhập ${saved.inserted} dòng vào workspace.`);
+            await render();
+          }, "primary")
+        ));
+      }
+      mappings.forEach(([, input]) => input.addEventListener("change", () => result.replaceChildren()));
+      mappingArea.append(element("div", "fields", mappings.map(([key, input]) => element("label", "", csvLabels[key], input))),
+        button("Xem trước", async () => {
+          const values = () => JSON.stringify(Object.fromEntries(mappings.filter(([, input]) => input.value)
+            .map(([key, input]) => [key, input.value])));
+          const snapshot = values();
+          const query = new URLSearchParams({ columns: snapshot }).toString();
+          const info = await api("import/" + kind + "?" + query, "POST", file, wid);
+          if (chosenFile === file && values() === snapshot && wid === account?.workspace_id) showPreview(info, query);
+        }));
+    } catch (error) {
+      if (revision === selection) result.replaceChildren(element("p", "form-error", error.message));
+    }
+  });
+  const download = button("Tải CSV mẫu", () => {
+    const href = URL.createObjectURL(new Blob(["\uFEFF", csvExamples[kind]], { type: "text/csv;charset=utf-8" }));
+    const link = Object.assign(element("a"), { href, download: kind + ".csv" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  });
+  content.append(element("p", "muted", "Dùng CSV UTF-8, tối đa 1 MB và 2.000 dòng. Nhập không ghi đè mã có sẵn."));
+  if (kind === "inventory") {
+    content.append(element("p", "muted", "Tạo hoặc nhập kho và sản phẩm trước khi nhập tồn kho."));
+  }
+  content.append(download, element("label", "", "File dữ liệu", fileInput), mappingArea, result);
+  openModal("Nhập CSV · " + headings[kind][0], content);
+}
+
 function openWorkspace(user) {
+  if (modal.open) modal.close();
   account = user;
   find("#login-screen").hidden = true;
   find(".layout").hidden = false;
   find("#account-label").textContent = user.username + " · " + roleLabels[user.role];
+  workspaceSelect.replaceChildren(...user.workspaces.map((workspace) =>
+    Object.assign(element("option", "", workspace.name), { value: workspace.workspace_id })));
+  workspaceSelect.value = user.workspace_id;
   navigation.replaceChildren();
   Object.entries(headings).forEach(([key, [title]], index) => {
     if (!canRead(key) && !(key === "users" && user.role === "admin")) return;
@@ -566,16 +658,52 @@ function openWorkspace(user) {
   render();
 }
 
-function showLogin(message = "") {
+function showLogin(message = "", register = false) {
+  ++renderId;
   account = null;
   if (modal.open) modal.close();
   screen.replaceChildren();
   find(".layout").hidden = true;
   find("#login-screen").hidden = false;
+  find("#auth-title").textContent = register ? "Tạo workspace" : "Đăng nhập";
+  find("#login-description").textContent = register ? "Bạn sẽ là quản trị viên của không gian mới." : "Tiếp tục vào không gian quản lý kho của bạn.";
+  find("#auth-prompt").textContent = register ? "Đã có tài khoản?" : "Chưa có tài khoản?";
+  const toggle = find("#auth-toggle");
+  toggle.textContent = register ? "Quay lại đăng nhập" : "Đăng ký workspace riêng";
+  toggle.onclick = () => {
+    showLogin("", !register);
+    find("#auth-title").focus();
+  };
   const form = makeForm([
+    ...(register ? [textField("workspace_name", "Tên không gian làm việc")] : []),
     { ...textField("username", "Tên đăng nhập", 32), autocomplete: "username" },
-    { name: "password", label: "Mật khẩu", type: "password", maxLength: 128, autocomplete: "current-password" }
-  ], async (payload) => openWorkspace(await api("auth/login", "POST", payload)), "Đăng nhập");
+    { name: "password", label: "Mật khẩu", type: "password",
+      minLength: register ? 12 : undefined, maxLength: 128, autocomplete: register ? "new-password" : "current-password" },
+    ...(register ? [{ name: "password_confirmation", label: "Xác nhận mật khẩu", type: "password",
+      minLength: 12, maxLength: 128, autocomplete: "new-password" }] : [])
+  ], async ({ password_confirmation, ...payload }) => {
+    if (register && password_confirmation !== payload.password) throw new Error("Hai mật khẩu không khớp.");
+    openWorkspace(await api(register ? "auth/register" : "auth/login", "POST", payload));
+  }, register ? "Tạo workspace" : "Đăng nhập");
+  for (const input of form.querySelectorAll('input[type="password"]')) {
+    const label = input.closest("label");
+    const wrapper = element("div", "login-password");
+    label.before(wrapper);
+    input.id = "auth-" + input.name;
+    const reveal = element("button", "", "Hiện");
+    reveal.type = "button";
+    reveal.setAttribute("aria-controls", input.id);
+    const description = input.name === "password" ? "mật khẩu" : "mật khẩu xác nhận";
+    reveal.setAttribute("aria-label", "Hiện " + description);
+    reveal.addEventListener("click", () => {
+      const showing = input.type === "password";
+      input.type = showing ? "text" : "password";
+      reveal.textContent = showing ? "Ẩn" : "Hiện";
+      reveal.setAttribute("aria-label", (showing ? "Ẩn " : "Hiện ") + description);
+    });
+    wrapper.append(label, reveal);
+  }
+  if (register) form.elements.password.placeholder = "Ít nhất 12 ký tự";
   find(".form-error", form).textContent = message;
   find("#login-form").replaceChildren(form);
 }
@@ -603,6 +731,8 @@ async function render() {
   dashboardShortcuts.hidden = key !== "dashboard";
   find('#dashboard-shortcuts a[href="#shipments"]').hidden = !canRead("shipments");
   pageAction.hidden = true;
+  csvAction.hidden = account.role !== "admin" || !Object.hasOwn(csvExamples, key);
+  csvAction.onclick = csvAction.hidden ? null : () => csvModal(key);
   screen.setAttribute("aria-busy", "true");
   screen.replaceChildren(element("div", "panel state", "Đang tải dữ liệu…"));
   try {
@@ -624,6 +754,24 @@ async function render() {
 }
 
 find("#modal-close").addEventListener("click", () => modal.close());
+workspaceSelect.addEventListener("change", async () => {
+  const previous = account.workspace_id;
+  workspaceSelect.disabled = true;
+  try {
+    openWorkspace(await api("workspaces/switch", "POST", { workspace_id: workspaceSelect.value }));
+  } catch (error) {
+    workspaceSelect.value = previous;
+    notify(error.message, true);
+  } finally {
+    workspaceSelect.disabled = false;
+  }
+});
+find("#workspace-create").addEventListener("click", () => {
+  openModal("Tạo workspace", makeForm([textField("name", "Tên không gian làm việc")], async (payload) => {
+    openWorkspace(await api("workspaces", "POST", payload));
+    notify("Đã tạo workspace mới.");
+  }, "Tạo workspace"));
+});
 find(".skip-link").addEventListener("click", (event) => {
   event.preventDefault();
   find("#main-content").focus();

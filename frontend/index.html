@@ -8,11 +8,40 @@
   <script type="module" src="/assets/app.js"></script>
 </head>
 <body>
-  <section id="login-screen" class="login-screen" hidden>
-    <div class="panel login-panel">
-      <h1>Đăng nhập Kho vận G3</h1>
-      <p class="muted">Dùng tài khoản do quản trị viên cấp.</p>
-      <div id="login-form"></div>
+  <section id="login-screen" class="login-screen" aria-labelledby="auth-title" hidden>
+    <div class="login-shell">
+      <div class="login-brand">
+        <div class="login-wordmark">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6v10H3zM8 20v-8h8v8M8 16h8"/></svg>
+          </span>
+          Kho vận G3
+        </div>
+        <svg class="login-art" viewBox="0 0 320 210" fill="none" aria-hidden="true">
+          <path d="M160 29 285 96v44l-125 67-125-67V96Z" fill="#193a53" stroke="#416684"/>
+          <path d="m35 96 125 67 125-67M160 163v44" stroke="#416684"/>
+          <path d="m69 109 91 49 90-49-90-49Z" fill="#254763"/>
+          <path d="M97 77 160 42l63 35v45l-63 34-63-34Z" fill="#2d5270" stroke="#91bbd2" stroke-width="2" stroke-linejoin="round"/>
+          <path d="m97 77 63 35 63-35m-63 35v44" stroke="#91bbd2" stroke-width="2"/>
+          <path d="m125 61 63 35v20l-20 11v-20l-63-35Z" fill="#87e6c8"/>
+          <path d="M51 61h24m-12-12v24m201-8h22m-11-11v22M62 162h15m-7.5-7.5v15m173-13h17m-8.5-8.5v17" stroke="#87e6c8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="login-brand-copy">
+          <p class="login-brand-heading">Quản lý kho theo nhóm</p>
+          <p>Mỗi workspace có kho, sản phẩm và tồn kho riêng.</p>
+        </div>
+      </div>
+      <div class="login-panel">
+        <header class="login-intro">
+          <h1 id="auth-title" tabindex="-1">Đăng nhập</h1>
+          <p id="login-description"></p>
+        </header>
+        <div id="login-form"></div>
+        <div class="login-footer">
+          <span id="auth-prompt"></span>
+          <button type="button" id="auth-toggle"></button>
+        </div>
+      </div>
     </div>
   </section>
   <div class="layout" hidden>
@@ -26,6 +55,8 @@
           <span>Kho vận G3<small>Quản lý chuỗi cung ứng</small></span>
         </a>
         <div class="account-bar">
+          <select id="workspace-select" aria-label="Không gian làm việc"></select>
+          <button type="button" id="workspace-create" class="secondary">Thêm workspace</button>
           <span id="account-label"></span>
           <button type="button" id="logout" class="secondary">Đăng xuất</button>
         </div>
@@ -44,6 +75,7 @@
               <a class="primary" href="#shipments">Quản lý chuyển kho</a>
             </div>
             <button type="button" class="primary" id="page-action" hidden></button>
+            <button type="button" class="secondary" id="csv-action" hidden>Nhập CSV</button>
           </div>
         </div>
         <section id="screen" aria-label="Nội dung chính"></section>
