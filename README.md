@@ -7,7 +7,40 @@
 
 Hệ thống quản lý tồn kho nhiều kho, đơn nhập từ nhà cung cấp, chuyển hàng giữa các kho, cấu trúc sản phẩm nhiều cấp (BOM) và cảnh báo nhập hàng. FastAPI phục vụ giao diện HTML/CSS/JavaScript và REST API trên cùng địa chỉ. MySQL lưu dữ liệu, kiểm tra ràng buộc và chạy trigger cho các nghiệp vụ như đồng bộ tổng tiền đơn nhập và cập nhật tồn kho khi hoàn tất chuyển hàng.
 
-Mỗi workspace có dữ liệu và thành viên riêng. Người dùng đăng ký workspace mới sẽ trở thành Admin của workspace đó. Các tính năng thêm linh kiện BOM, kiểm tra sức chứa và tên trùng, và cảnh báo chỉ tự đóng được phát triển trên nhánh [`workspace-bom-capacity-validation`](https://github.com/knguyen396/Supply-Chain-Warehouse-Management/tree/workspace-bom-capacity-validation). Khi triển khai, chọn nhánh đã chứa các thay đổi này nếu cần sử dụng chúng.
+Mỗi workspace có dữ liệu và thành viên riêng. Người dùng đăng ký workspace mới sẽ trở thành Admin của workspace đó.
+
+## Kiểm thử nhanh dành cho giảng viên
+
+| Nếu muốn… | Bắt đầu ở đâu | Dữ liệu và tài khoản |
+| --- | --- | --- |
+| Xem và thử chức năng ngay trên trình duyệt | [Website trên Railway](https://supply-chain-warehouse-management-production.up.railway.app/) · [Hướng dẫn test web](#kiểm-thử-trên-web-railway) | Dùng tài khoản demo bên dưới để vào workspace đã nạp dữ liệu. Không cần cài MySQL hay chạy file SQL. |
+| Xem cả giao diện, dữ liệu và kết quả SQL | [Hướng dẫn test local](#kiểm-thử-local-trên-windows) | Nạp `02_mock_data.sql` trên MySQL của máy, sau đó tạo một tài khoản web gắn với **Demo G3**. |
+
+### Kiểm thử trên web Railway
+
+| Thông tin đăng nhập | Giá trị |
+| --- | --- |
+| Website | [Kho vận G3 trên Railway](https://supply-chain-warehouse-management-production.up.railway.app/) |
+| Tên đăng nhập | `g3_giangvien_14490f` |
+| Mật khẩu | `A8!nhA8BwAGpHwd` |
+| Workspace | **G3 Demo - Giang vien** |
+
+1. Mở website, điền tên đăng nhập và mật khẩu trong bảng, rồi chọn **Đăng nhập**. Đây là tài khoản **website**, không phải tài khoản Railway hay MySQL.
+2. Trên thanh đầu trang, kiểm tra đang ở **G3 Demo - Giang vien**. Workspace này tách riêng khỏi dữ liệu của nhóm; có thể thử cả thao tác tạo, sửa và hoàn tất chuyển kho bằng tài khoản demo. Không cần nhập CSV, chạy SQL hoặc đăng ký thêm tài khoản.
+3. Có thể kiểm tra theo các ví dụ sau:
+
+   | Mục | Ví dụ để thử |
+   | --- | --- |
+   | Tổng quan và Tồn kho | Mở Tổng quan để xem số liệu; vào Tồn kho và tìm `W001` / `P002`. |
+   | Kho hàng và Sản phẩm & BOM | Mở kho `W001`; chọn **Xem BOM** ở sản phẩm `P001` (Laptop Kit). |
+   | Nhà cung cấp và Đơn nhập hàng | Xem nhà cung cấp `S001` và đơn `O001`, có hai dòng chi tiết với tổng **125.000.000**. |
+   | Chuyển kho | Mở chuyến nháp `SH004`, chọn **Bắt đầu vận chuyển** rồi **Hoàn tất chuyển kho**. Tồn `P002` giảm 4 ở `W003` và tăng 4 ở `W001`. Chuyến chỉ hoàn tất một lần. |
+   | Cảnh báo nhập hàng | Xem cảnh báo `W001` / `P001`: tồn ban đầu 6, dưới ngưỡng 10. Tăng tồn lên 10 và kiểm tra cảnh báo tự chuyển sang đã xử lý. |
+   | Tài khoản | Vào menu **Tài khoản** để tạo một nhân viên thử và chọn vai trò, sau đó đăng nhập bằng tài khoản đó trong cửa sổ riêng để đối chiếu quyền. |
+
+Dữ liệu web dùng bộ mẫu mở rộng: 4 kho, 32 sản phẩm, 112 bản ghi tồn kho, 5 nhà cung cấp, 8 đơn nhập và 6 chuyến chuyển kho, kèm chi tiết, BOM và cảnh báo. Mã và ngày tạo cảnh báo trên web do MySQL sinh ra. Thay đổi trong lúc test được lưu trong **G3 Demo - Giang vien**, không tự hoàn nguyên sau khi đăng xuất. Nếu muốn tự bắt đầu từ dữ liệu trống, dùng **Đăng ký workspace riêng** ở màn hình đăng nhập.
+
+Đây là tài khoản demo công khai chỉ dùng với dữ liệu giả lập. Không nhập thông tin thật vào workspace này. Nhóm nên kiểm tra lại bộ dữ liệu trước buổi chấm và đổi mật khẩu sau khi chấm xong.
 
 ## Chức năng
 
@@ -84,11 +117,11 @@ Supply-Chain-Warehouse-Management/
 
 Tài liệu Phase 1–2 trong `docs/` gồm [yêu cầu và quy tắc nghiệp vụ](docs/1.%20Introduction%20%26%20Project%20Scope), [mô hình EER và từ điển dữ liệu](docs/2.Database%20Design%20%28ISOIEC%2019505%2CIE%20Standards%29), [lược đồ quan hệ, ràng buộc và chuẩn hóa](docs/3.Logical%20Design%20%26%20Normalization). Báo cáo Word tổng hợp Phase 1–4 cần được đưa vào repository trước khi nộp; bản Word đang lưu ngoài repository nên chưa có đường dẫn tải tại đây.
 
-Dữ liệu demo nằm trong [`02_mock_data.sql`](database/02_mock_data.sql). Danh mục địa chỉ dùng [`vietnam-addresses.json`](frontend/assets/vietnam-addresses.json), còn CSV mẫu có thể tải trực tiếp từ hộp thoại nhập CSV của từng chức năng.
+Dữ liệu giả lập trong [`02_mock_data.sql`](database/02_mock_data.sql) được nạp vào workspace **Demo G3**. File này không tạo tài khoản web. Bản mẫu ban đầu có 115 bản ghi nghiệp vụ; bản mở rộng có 215 bản ghi và được dùng cho demo Railway.
 
 **Bản workspace:** Mỗi doanh nghiệp đăng ký một không gian riêng, có thể có nhiều kho. Người tạo là Admin trong không gian đó. Chín file trong [`database/`](database/) là bộ SQL chính thức cho bản workspace.
 
-## Cài đặt và chạy local
+## Kiểm thử local trên Windows
 
 **Yêu cầu:** Git, Python 3.10 trở lên và MySQL Server 8.0.16 trở lên. MySQL Workbench chỉ dùng để chạy SQL và xem dữ liệu; không cần mở Workbench khi sử dụng web.
 
@@ -108,19 +141,33 @@ Chỉ sao chép `.env.example` ở lần cài đầu; không ghi đè `.env` đ�
 
 ### 2. Khởi tạo database
 
-Trên MySQL Server của bạn, dùng tài khoản có quyền tạo schema, bảng, view và trigger. Chạy các file sau từ `database/` trên schema mới:
+Mở MySQL Workbench và kết nối **MySQL local** (thường là `127.0.0.1:3306`), không chọn kết nối Railway. Dùng tài khoản MySQL có quyền tạo schema, bảng, view và trigger. Mở từng file trong `database/` bằng **File → Open SQL Script**, chạy **toàn bộ** file và xem phần Output trước khi chuyển sang file tiếp theo:
 
 | Thứ tự | File | Tác dụng |
 | --- | --- | --- |
 | 1 | [`01_schema.sql`](database/01_schema.sql) | Tạo `supply_chain_g3_workspaces`, bảng workspace và 10 bảng nghiệp vụ. |
-| 2 | [`02_mock_data.sql`](database/02_mock_data.sql) | Tùy chọn: tạo workspace **Demo G3** và nạp dữ liệu giả lập. Nếu dùng, chạy một lần trước khi cài trigger. |
+| 2 | [`02_mock_data.sql`](database/02_mock_data.sql) | Tạo workspace **Demo G3** và nạp dữ liệu nghiệp vụ để test ngay. Chạy một lần trước khi cài trigger. Chỉ bỏ qua nếu muốn test với workspace trống. |
 | 3 | [`05_views.sql`](database/05_views.sql) | Tạo hai view với dữ liệu được liên kết theo workspace. |
 | 4 | [`07_triggers.sql`](database/07_triggers.sql) | Cài trigger nghiệp vụ có phạm vi workspace. |
 | 5 | [`09_app_auth.sql`](database/09_app_auth.sql) | Tạo bảng tài khoản, vai trò trong workspace và phiên đăng nhập. |
 
-Các script dùng tên schema `supply_chain_g3_workspaces`. **Không chạy lại bộ khởi tạo trên schema đã có dữ liệu.** Bộ SQL mới không tự chuyển tài khoản hay dữ liệu từ `supply_chain_g3`. Trên Railway, khởi tạo schema mới trước, thử đăng nhập và nghiệp vụ với bản Workspace, rồi mới chuyển website chính sang schema mới. Giữ schema cũ để dự phòng và sao lưu dữ liệu cần giữ.
+Các script dùng tên schema `supply_chain_g3_workspaces`. **Không chạy lại bộ khởi tạo trên schema đã có dữ liệu.** Bộ SQL không chuyển tài khoản hay dữ liệu từ `supply_chain_g3`. Không cần chạy `03`, `04`, `06` hoặc `08` để mở app.
 
-### 3. Cấu hình và tạo workspace đầu tiên
+Để lấy ID workspace cho bước tạo tài khoản và kiểm tra đã nạp mẫu, chạy trong Workbench:
+
+```sql
+USE supply_chain_g3_workspaces;
+SELECT w.workspace_id, w.name,
+       (SELECT COUNT(*) FROM warehouse h WHERE h.workspace_id = w.workspace_id) AS warehouses,
+       (SELECT COUNT(*) FROM product p WHERE p.workspace_id = w.workspace_id) AS products,
+       (SELECT COUNT(*) FROM inventory i WHERE i.workspace_id = w.workspace_id) AS inventory_rows
+FROM workspace w
+WHERE w.name = 'Demo G3';
+```
+
+Kết quả trên bộ mẫu mới nạp: **4 kho, 12 sản phẩm, 32 bản ghi tồn kho** với bộ gốc; **4 kho, 32 sản phẩm, 112 bản ghi tồn kho** nếu file SQL có bộ mở rộng. Giữ lại `workspace_id` ở dòng này.
+
+### 3. Cấu hình kết nối và tạo tài khoản cho Demo G3
 
 Mở `.env` và điền thông tin kết nối của máy bạn theo [`.env.example`](.env.example):
 
@@ -129,23 +176,44 @@ Mở `.env` và điền thông tin kết nối của máy bạn theo [`.env.exam
 | `DB_HOST`, `DB_PORT` | Thường là `127.0.0.1` và `3306` khi MySQL chạy local. |
 | `DB_NAME` | `supply_chain_g3_workspaces`. |
 | `DB_USER`, `DB_PASSWORD` | Tài khoản MySQL cho FastAPI. Tên trong file mẫu không tự tạo tài khoản MySQL. Cấp `SELECT`, `INSERT`, `UPDATE`, `DELETE` trên schema ứng dụng; dùng tài khoản khác để cài schema. |
-| `AUTH_SECURE_COOKIE` | Có thể bỏ qua khi chạy local qua HTTP; đặt `1` khi chạy qua HTTPS. |
+| `AUTH_SECURE_COOKIE` | Đặt `0` hoặc để trống khi chạy local qua HTTP; đặt `1` trên Railway qua HTTPS. |
 
-Không commit `.env` hoặc mật khẩu lên GitHub. Tài khoản MySQL khác với tài khoản đăng nhập website. Người dùng mới không cần chạy lệnh: trên trang đăng nhập, chọn **Đăng ký workspace riêng** để tạo tài khoản Admin cho một workspace trống.
+Không commit `.env` hoặc mật khẩu lên GitHub. `DB_USER` và `DB_PASSWORD` là thông tin **MySQL**, khác với tên đăng nhập và mật khẩu **website** ở bước tiếp theo. Nếu MySQL local chưa có `warehouse_app`, dùng một tài khoản MySQL local đã được cấp quyền trên schema hoặc nhờ người quản trị MySQL cấp quyền cho tài khoản riêng. Không dùng thông tin MySQL Railway trong `.env` để test local.
 
-Riêng workspace **Demo G3** đã nạp bằng SQL, nếu muốn đăng nhập thì xác định mã workspace bằng `SELECT workspace_id, name FROM workspace;` rồi chạy lệnh sau (thay `1` bằng mã thực tế):
+Ví dụ tạo tài khoản MySQL local riêng, sau khi đã chạy `01_schema.sql` (chạy trong Workbench bằng tài khoản quản trị MySQL). Thay chuỗi mẫu bằng mật khẩu tự đặt:
+
+```sql
+CREATE USER 'warehouse_app'@'127.0.0.1' IDENTIFIED BY 'THAY_BANG_MAT_KHAU_MYSQL_LOCAL';
+GRANT SELECT, INSERT, UPDATE, DELETE ON supply_chain_g3_workspaces.*
+TO 'warehouse_app'@'127.0.0.1';
+```
+
+Chỉ tạo tài khoản một lần. Sau đó điền `DB_USER=warehouse_app` và mật khẩu vừa đặt vào `DB_PASSWORD` trong `.env`. Không dùng mật khẩu ví dụ hoặc ghi nó vào file SQL của repo.
+
+Chạy lệnh sau ở thư mục gốc repo (thay `1` bằng `workspace_id` vừa lấy). Lệnh tạo tài khoản **Admin trong Demo G3 có sẵn**, không tạo workspace mới:
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.create_admin --workspace-id 1
 ```
 
-Nhập tên đăng nhập và mật khẩu từ 8 đến 16 ký tự, có ít nhất một chữ hoa A–Z, một chữ số và một ký tự đặc biệt như `!` hoặc `@`. Script băm mật khẩu và lưu tài khoản với vai trò Admin. Sau đó chạy ứng dụng:
+Nhập một tên chưa dùng, ví dụ `g3_local_demo`, và tự đặt mật khẩu 8–16 ký tự có chữ hoa A–Z, chữ số và ký tự đặc biệt. Khi nhập mật khẩu trong PowerShell, ký tự không hiện trên màn hình; nhập lại để xác nhận. Chờ thông báo **Đã tạo tài khoản admin.**
+
+### 4. Chạy ứng dụng và thử dữ liệu mẫu
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Mở [giao diện](http://127.0.0.1:8000/) hoặc [Swagger](http://127.0.0.1:8000/docs). Giữ terminal chạy trong lúc sử dụng; nhấn `Ctrl+C` để dừng FastAPI.
+Mở [giao diện local](http://127.0.0.1:8000/), đăng nhập bằng tài khoản vừa tạo và chọn **Demo G3** nếu có nhiều workspace. Giữ PowerShell và MySQL Server chạy; Workbench có thể đóng. [Swagger](http://127.0.0.1:8000/docs) dùng để xem API.
+
+| Kiểm tra | Cách làm | Kết quả mong đợi trên bộ mẫu mới nạp |
+| --- | --- | --- |
+| Kho và tồn kho | Mở **Kho hàng**, chọn **Xem tồn kho** ở `W001`, tìm `P002`. | Kho `W001` có 55 Mainboard. |
+| BOM | Trong **Sản phẩm & BOM**, mở **Xem BOM** của `P001`. | Laptop Kit có các linh kiện như `P002` và `P009`. |
+| Tổng tiền đơn nhập | Trong **Đơn nhập hàng**, xem chi tiết `O001`. | Hai dòng chi tiết, tổng 125.000.000. |
+| Trigger chuyển kho | Chỉ trên local: mở `SH004`, bắt đầu vận chuyển rồi hoàn tất. | Tồn `P002` ở `W003` giảm 35 → 31 và ở `W001` tăng 55 → 59. Chạy ca này sau các bước chỉ đọc; một chuyến không thể hoàn tất hai lần. |
+
+Nếu muốn xem SQL độc lập với giao diện, mở Workbench và chạy `03_queries.sql`, `04_queries.sql` và `06_queries_8.9.10.sql` để xem 10 kết quả truy vấn. Phần [Kiểm thử và làm việc nhóm](#kiểm-thử-và-làm-việc-nhóm) hướng dẫn thêm cách chạy bộ kiểm thử trigger riêng.
 
 ## Triển khai cơ sở dữ liệu
 
@@ -193,7 +261,7 @@ Danh sách đầy đủ và mẫu request xem tại [Swagger local](http://127.0
 | POST / GET | `/api/auth/login` / `/api/auth/me` | Đăng nhập / đọc thông tin phiên. |
 | POST | `/api/workspaces/switch` | Chuyển sang workspace đã có quyền truy cập. |
 | GET | `/api/dashboard` | Xem số liệu tổng quan. |
-| GET / POST | `/api/products/{product_id}/bom` | Xem BOM / thêm linh kiện trực tiếp trên nhánh có chức năng chỉnh BOM. |
+| GET / POST | `/api/products/{product_id}/bom` | Xem BOM hoặc thêm linh kiện cho sản phẩm. |
 | PUT | `/api/inventory/{warehouse_id}/{product_id}` | Cập nhật lượng tồn tại một kho. |
 | PATCH | `/api/orders/{record_id}/status` | Chuyển trạng thái đơn nhập. |
 | PATCH | `/api/shipments/{record_id}/status` | Chuyển trạng thái chuyến. |
@@ -315,3 +383,4 @@ Lượt xác minh local cho bản Workspace đã ghi nhận **27/27 kiểm tra S
 | Trương Tuấn Huy | N22DCDK032 | [tuanhuy060](https://github.com/tuanhuy060) | Viết trigger và kịch bản kiểm thử SQL; phụ trách chuyển kho và cấu trúc sản phẩm (BOM). | Q9–Q10 |
 
 Phân công truy vấn ở bảng trên dùng cho kiểm thử và trình diễn; các file SQL vẫn giữ nguyên.
+
