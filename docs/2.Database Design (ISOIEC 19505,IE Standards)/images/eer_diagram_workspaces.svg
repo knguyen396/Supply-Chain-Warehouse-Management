@@ -3,6 +3,41 @@
 <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#e9e9e9" stroke-width="0.65"/></pattern></defs>
 <rect x="0" y="0" width="1725" height="880" fill="#fcfcfc" stroke="none"/>
 <rect x="0" y="0" width="1725" height="880" fill="url(#grid)" stroke="none"/>
+<g id="workspace-ownership" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round">
+  <path d="M303 99V157 M17 157H1708"/>
+  <path data-target="warehouse" d="M112 157V207"/>
+  <path data-target="shipment" d="M511 157V175"/>
+  <path data-target="shipment_detail" d="M879 157V220"/>
+  <path data-target="product" d="M1341 157V215"/>
+  <path data-target="inventory" d="M31 157V567H150"/>
+  <path data-target="supplier" d="M428 157V515H440"/>
+  <path data-target="supplier_order" d="M746 157V475H824V495"/>
+  <path data-target="supplier_order_detail" d="M1100 157V491H1195V520"/>
+  <path data-target="product_structure" d="M1708 157V677H1647"/>
+  <path data-target="restock_alert" d="M17 157V696H475V705"/>
+</g>
+<g fill="#858585">
+  <circle cx="31" cy="157" r="2.4"/><circle cx="112" cy="157" r="2.4"/>
+  <circle cx="303" cy="157" r="2.4"/><circle cx="428" cy="157" r="2.4"/>
+  <circle cx="511" cy="157" r="2.4"/><circle cx="746" cy="157" r="2.4"/>
+  <circle cx="879" cy="157" r="2.4"/><circle cx="1100" cy="157" r="2.4"/>
+  <circle cx="1341" cy="157" r="2.4"/>
+</g>
+<polygon points="268,129 303,112 338,129 303,146" fill="#fff" stroke="#a7a7a7"/>
+<text x="303" y="133" text-anchor="middle" font-size="11" fill="#171717">owns</text>
+<g fill="#424242" font-size="12" font-weight="400" paint-order="stroke" stroke="#fcfcfc" stroke-width="3" stroke-linejoin="round">
+  <text x="314" y="110">1</text>
+  <text x="119" y="201">0..*</text>
+  <text x="519" y="172">0..*</text>
+  <text x="886" y="214">0..*</text>
+  <text x="1348" y="208">0..*</text>
+  <text x="116" y="558">0..*</text>
+  <text x="399" y="511">0..*</text>
+  <text x="831" y="489">0..*</text>
+  <text x="1203" y="513">0..*</text>
+  <text x="1653" y="671">0..*</text>
+  <text x="484" y="700">0..*</text>
+</g>
 <polyline points="415,70 710,70" fill="none" stroke="#858585" stroke-width="1.2" stroke-linejoin="round" />
 <text x="429" y="63" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">1</text>
 <text x="696" y="63" text-anchor="middle" font-size="12" font-weight="400" fill="#424242">0..*</text>
@@ -268,5 +303,5 @@
 <text x="1247" y="130" text-anchor="start" font-size="11.4" font-weight="400" fill="#171717">+ DATETIME retry_after</text>
 <path d="M1240 45v90 M1475 45v90" stroke="#a7a7a7"/>
 </g>
-<text x="470" y="140" text-anchor="start" font-size="13" font-weight="400" fill="#424242">WORKSPACE owns 0..* records of each operational entity; each record belongs to exactly 1 WORKSPACE.</text>
+<text x="470" y="140" text-anchor="start" font-size="13" fill="#424242">Each branch from “owns” is a separate Workspace relationship via workspace_id (1 to 0..*). Dots mark connected branches.</text>
 </svg>

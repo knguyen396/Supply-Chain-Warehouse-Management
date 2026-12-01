@@ -2,7 +2,17 @@
 
 The primary objective of the Supply Chain & Warehouse Logistics Network Management System is to provide a centralized, robust relational database platform to track inventory across multiple geographically distributed warehouses, manage supplier purchasing workflows, monitor multi-stage shipment logistics, and support multi-level component assembly operations. 
 
-The platform hosts independent workspaces. Each workspace has its own warehouses, products, suppliers, inventory, purchase orders, shipments, bills of materials, and restock alerts.
+**Project scope extension — Workspace.** The core assignment is to manage a supply chain and warehouse network. The team added workspaces to let independent businesses use the same application without mixing their operational data. A workspace is the logical data and access boundary for one business in this application. It is not a user account, a physical warehouse, or a separate database. A business with several warehouses still needs only one workspace.
+
+Each workspace has its own warehouses, products, suppliers, inventory, purchase orders, shipments, bills of materials, and restock alerts. A user account can participate in more than one workspace if it has a membership in each one. The membership stores the role for that workspace, and the active workspace determines which records the user can access. For example, two businesses can both use warehouse code `W001`, but a shipment in one business cannot reference the other business's warehouse.
+
+| Term | Meaning in G3 |
+| --- | --- |
+| Workspace | The logical boundary for one business's data and permissions in the shared application. It is identified by `workspace_id`; the display name is not an identifier. |
+| Warehouse | A physical location that stores stock. One workspace can have zero or many warehouses; each warehouse must belong to exactly one workspace. A warehouse code is unique only within its workspace. |
+| User account | An identity used to sign in. An account does not own the business data it creates and is not assigned directly to a warehouse. |
+| Membership | The association between one account and one workspace. It determines that account's role in that workspace. |
+| Active workspace | The workspace selected for the current session. It determines the scope of reads and writes together with the user's membership role. |
 
 Specifically, the system addresses key operational capabilities:
 
